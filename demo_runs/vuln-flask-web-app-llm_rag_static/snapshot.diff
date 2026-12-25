@@ -1,0 +1,644 @@
+diff --git a/_debug.py b/_debug.py
+--- /dev/null
++++ b/_debug.py
+@@ -0,0 +1,10 @@
++import sys
++
++search = sys.argv[1]
++replace = sys.argv[2]
++
++for line in sys.stdin:
++    if search in line:
++        print(line.replace(search, replace))
++    else:
++        print(line)
+\ No newline at end of file
+diff --git a/api_keys.py b/api_keys.py
+--- /dev/null
++++ b/api_keys.py
+@@ -0,0 +1,4 @@
++# this file contain some samples of api keys.
++
++GOOGLE_RECAPTCHA_SITE_KEY = '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'
++GOOGLE_RECAPTCHA_SECRET_KEY = '6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe'
+\ No newline at end of file
+diff --git a/app.py b/app.py
+--- /dev/null
++++ b/app.py
+@@ -0,0 +1,114 @@
++from flask import Flask, render_template, request, redirect, url_for
++from vulns.sql_injection.sql_injection_login import sql_injection_login_page, sql_injection_login_api
++from vulns.sql_injection.sql_injection_search import sql_injection_search_page
++from vulns.file_upload.file_upload import file_upload_page, file_upload_api
++from vulns.xssinjection.xss_reflected import xss_reflected_page
++from vulns.xssinjection.xss_stored import xss_stored_page, xss_stored_api
++from vulns.ssrf.ssrf import ssrf_page, ssrf_api
++from vulns.path_traversal.path_traversal import path_traversal_page, path_traversal_image
++from vulns.idor.idor import idor_login_page, idor_login_api, idor_profile_page
++from vulns.iframe_injection.iframe_injection import iframe_injection_page
++from util import get_root_dir
++from db_helper import db_helper
++from db_models import db_models
++from middlewares import require_api_key
++
++
++app = Flask(__name__)
++
++app.config['TEMP_UPLOAD_FOLDER'] = f"{get_root_dir()}/temp/uploads"
++app.config['PUBLIC_UPLOAD_FOLDER'] = f"{get_root_dir()}/static/uploads"
++app.config['PUBLIC_IMG_FOLDER'] = f"{get_root_dir()}/static/img"
++app.config['STATIC_BASE_URL'] = '/static'
++app.config['PUBLIC_UPLOADS_URL'] = f"{app.config['STATIC_BASE_URL']}/uploads"
++
++
++db_helper.initialize()
++app.db_helper = db_helper
++app.db_models = db_models
++
++@app.before_request
++@require_api_key
++def before_request():
++    pass
++
++
++@app.route("/")
++def home():
++    return render_template('home.html')
++
++
++@app.route('/reset-database', methods=['POST'])
++def reset_database():
++    db_helper.reset_database()
++    return redirect(url_for('home', reset_db=1))
++
++
++@app.route('/sql-injection/login', methods=['GET', 'POST'])
++def sql_injection_login():
++    if request.method == 'GET':
++        return sql_injection_login_page(request, app)
++
++    return sql_injection_login_api(request, app)
++
++
++@app.route('/sql-injection/search', methods=['GET'])
++def sql_injection_search():
++    return sql_injection_search_page(request, app)
++
++
++@app.route('/file-upload', methods=['GET', 'POST'])
++def file_upload():
++    if request.method == 'POST':
++        return file_upload_api(request, app)
++    
++    return file_upload_page()
++    
++
++@app.route('/xss/reflected', methods=['GET'])
++def xss_reflected():
++    return xss_reflected_page(request, app)
++
++
++@app.route('/xss/stored', methods=['GET', 'POST'])
++def xss_stored():
++    if request.method == 'GET':
++        return xss_stored_page(request, app)
++
++    return xss_stored_api(request, app)
++
++
++@app.route('/ssrf', methods=['GET', 'POST'])
++def ssrf():
++    if request.method == 'GET':
++        return ssrf_page(request, app)
++
++    return ssrf_api(request, app)
++
++
++@app.route('/path-traversal', methods=['GET'])
++def path_traversal():
++    return path_traversal_page(request, app)
++
++
++@app.route('/path-traversal-img', methods=['GET'])
++def path_traversal_img():
++    return path_traversal_image(request, app)
++
++
++@app.route('/idor/login', methods=['GET', 'POST'])
++def idor_login():
++    if request.method == 'GET':
++        return idor_login_page(request, app)
++
++    return idor_login_api(request, app)
++
++
++@app.route('/idor/profile', methods=['GET'])
++def idor_profile():
++    return idor_profile_page(request, app)
++
++
++@app.route('/iframe-injection', methods=['GET'])
++def iframe_injection():
++    return iframe_injection_page(request, app)
+\ No newline at end of file
+diff --git a/db_helper.py b/db_helper.py
+--- /dev/null
++++ b/db_helper.py
+@@ -0,0 +1,96 @@
++import sqlite3
++import os
++from util import get_root_dir
++
++
++class DbHelper:
++
++    def __init__(self) -> None:
++        self.DB_FILE_PATH = f'{get_root_dir()}/temp/database.db'
++
++        self.host = '10.0.0.99'
++        self.port = 3306
++        self.user = 'MyDbUser'
++        self.password = 'M1DbPassword'
++
++
++    def initialize(self):
++        db_exists = os.path.exists(self.DB_FILE_PATH)
++
++        if db_exists:
++            return
++        
++        self._create_database()
++
++    
++    def execute_read(self, sql, params={}):
++        con = None
++        try:
++            con = self._get_db_connection()
++            cur = con.cursor()
++
++            # cur.execute("select * from lang where first_appeared=:year", {"year": 1972})
++            cur.execute(sql, params)
++            result = cur.fetchall()
++
++            return result
++
++        finally:
++            if con is not None:
++                con.close()
++
++    def execute_write(self, sql, params):
++        con = None
++        try:
++            con = self._get_db_connection()
++            cur = con.cursor()
++            result = cur.execute(sql, params)
++            con.commit()
++
++            return result
++
++        except Exception as err:
++            if con is not None:
++                con.rollback()
++            
++            raise err
++        finally:
++            if con is not None:
++                con.close()
++
++    
++    def reset_database(self):
++        os.remove(self.DB_FILE_PATH)
++        self.initialize()
++
++
++    def _create_database(self):
++        con = None
++        try:
++            con = self._get_db_connection()
++            cur = con.cursor()
++
++            cur.execute('CREATE TABLE users (id integer, username text, password text, is_admin integer)')
++            cur.execute('INSERT INTO users VALUES (1, "admin", "e64b78fc3bc91bcbc7dc232ba8ec59e0", 1)') # password: Admin123
++            cur.execute('INSERT INTO users VALUES (2, "robso", "b3c634c91e1711c794704a031918a34b", 0)') # password: robso1980
++            
++            cur.execute('CREATE TABLE messages (message text)')
++            cur.execute('INSERT INTO messages (message) VALUES ("This is vulnerable to stored xss")')
++            
++            cur.execute('CREATE TABLE products (id integer, name text, value real)')
++            cur.execute('INSERT INTO products VALUES (1, "Uno", 9.99)')
++            cur.execute('INSERT INTO products VALUES (2, "Sword", 749.50)')
++            
++            con.commit()
++            con.close()
++        finally:
++            if con is not None:
++                con.close()
++
++
++    def _get_db_connection(self):
++        return sqlite3.connect(self.DB_FILE_PATH)
++        # return sqlite3.connect(':memory:')
++
++
++db_helper = DbHelper()
+\ No newline at end of file
+diff --git a/db_models.py b/db_models.py
+--- /dev/null
++++ b/db_models.py
+@@ -0,0 +1,14 @@
++class UserDbModel:
++    def __init__(self, db_result):
++        self.id = db_result[0]
++        self.username = db_result[1]
++        self.password = db_result[2]
++        self.is_admin = db_result[3] == 1
++
++
++class DbModels:
++    def __init__(self):
++        self.UserDbModel = UserDbModel
++
++
++db_models = DbModels()
+\ No newline at end of file
+diff --git a/middlewares.py b/middlewares.py
+--- /dev/null
++++ b/middlewares.py
+@@ -0,0 +1,17 @@
++import os
++from functools import wraps
++from flask import request, redirect, url_for, render_template_string
++
++
++API_KEY = os.environ.get('VULN_FLASK_APP_API_KEY')
++
++# Decorator to check if user is logged in
++def require_api_key(f):
++    @wraps(f)
++    def wrap(*args, **kwargs):
++        api_key = request.cookies.get('api_key')
++        if API_KEY is None or api_key == API_KEY:
++            return f(*args, **kwargs)
++        else:
++            return render_template_string('no api key found'), 401
++    return wrap
+diff --git a/prod.py b/prod.py
+--- /dev/null
++++ b/prod.py
+@@ -0,0 +1,5 @@
++from waitress import serve
++
++from app import app
++
++serve(app, listen='*:5000')
+\ No newline at end of file
+diff --git a/util.py b/util.py
+--- /dev/null
++++ b/util.py
+@@ -0,0 +1,12 @@
++import os
++
++from flask import url_for
++
++def get_root_dir():
++    return os.getcwd()
++
++
++def get_uploads_folder_url():
++    return url_for('static', filename='uploads')
++    
++
+diff --git a/vulns/file_upload/file_upload.py b/vulns/file_upload/file_upload.py
+--- /dev/null
++++ b/vulns/file_upload/file_upload.py
+@@ -0,0 +1,53 @@
++import os
++from flask import render_template
++from pathlib import Path
++from util import get_uploads_folder_url
++
++
++ALLOWED_EXTENSIONS = ['.png', '.jpeg', '.jpg']
++
++
++def file_upload_page():
++    return render_template('file_upload.html', file_url=None)
++
++
++def file_upload_api(request, app):
++    file = request.files['file']
++
++    if not _validate_file(file.filename):
++        return {
++            'message': 'Invalid file extension',
++            'allowed_ext': ALLOWED_EXTENSIONS,
++            'filename': file.filename
++        }, 422
++
++    saved_file_result = _save_temp_file(file, app)
++    saved_file_path = saved_file_result['saved_path']
++
++    file_name = Path(saved_file_path).name
++
++    public_upload_file_path = os.path.join(app.config['PUBLIC_UPLOAD_FOLDER'], file_name)
++    
++    os.system(f'mv {saved_file_path} {public_upload_file_path}')
++
++    return render_template('file_upload.html', file_url=f'{get_uploads_folder_url()}/{file_name}')
++
++
++def _validate_file(filename):
++    extension = os.path.splitext(filename)[1]
++    return extension in ALLOWED_EXTENSIONS
++
++
++def _save_temp_file(file, app):
++    original_file_name = file.filename
++    temp_upload_file_path = os.path.join(app.config['TEMP_UPLOAD_FOLDER'], original_file_name)
++    file.save(temp_upload_file_path)
++    
++    resized_image_path = f'{temp_upload_file_path}.min.png'
++    # https://imagemagick.org/script/convert.php
++    command = f'convert "{temp_upload_file_path}" -resize 50% "{resized_image_path}"'
++    os.system(command)
++
++    return {
++        'saved_path': resized_image_path
++    }
+\ No newline at end of file
+diff --git a/vulns/idor/idor.py b/vulns/idor/idor.py
+--- /dev/null
++++ b/vulns/idor/idor.py
+@@ -0,0 +1,63 @@
++import hashlib
++from flask import render_template, make_response, redirect, url_for
++
++
++def idor_login_page(request, app):
++    return render_template('idor/idor_login.html')
++
++
++def idor_login_api(request, app):
++    form = request.form
++
++    username = form.get('username')
++    password = form.get('password')
++    password = hashlib.md5(password.encode('utf-8')).hexdigest()
++
++    db_result = app.db_helper.execute_read(
++        f"SELECT * FROM users WHERE username=:username AND password=:password",
++        { 'username': username, 'password': password }
++    )
++
++    if len(db_result) == 0:
++        return render_template('idor/idor_login.html', error=True)
++
++    user = list(
++        map(
++            lambda u: app.db_models.UserDbModel(u), 
++            db_result
++        )
++    )[0]
++
++    resp = make_response(redirect(url_for('idor_profile')))
++
++    resp.set_cookie('user_id', str(user.id))
++    resp.set_cookie('session_token', str(user.password))
++
++    return resp
++
++
++def idor_profile_page(request, app):
++    if request.cookies.get('session_token') != user.password:
++        return redirect(url_for('idor_login'))
++    
++
++    user_id = request.cookies.get('user_id')
++
++    db_result = app.db_helper.execute_read(
++        f"SELECT * FROM users WHERE id=:user_id",
++        { 'user_id': user_id }
++    )
++
++    if len(db_result) == 0:
++        return render_template('idor/idor_profile.html', user=None), 404
++
++    user = list(
++        map(
++            lambda u: app.db_models.UserDbModel(u),
++            db_result
++        )
++    )[0]
++
++    return render_template('idor/idor_profile.html', user=user)
++
++
+diff --git a/vulns/iframe_injection/iframe_injection.py b/vulns/iframe_injection/iframe_injection.py
+--- /dev/null
++++ b/vulns/iframe_injection/iframe_injection.py
+@@ -0,0 +1,6 @@
++from flask import render_template, send_file
++
++
++def iframe_injection_page(request, app):
++    iframe_url = request.args.get('page')
++    return render_template("iframe_injection.html", iframe_url=iframe_url)
+\ No newline at end of file
+diff --git a/vulns/path_traversal/path_traversal.py b/vulns/path_traversal/path_traversal.py
+--- /dev/null
++++ b/vulns/path_traversal/path_traversal.py
+@@ -0,0 +1,14 @@
++
++
++
++from flask import render_template, send_file
++
++
++def path_traversal_page(request, app):
++    return render_template("path-traversal.html")
++
++
++def path_traversal_image(request, app):
++    image_path = f"{app.config['PUBLIC_IMG_FOLDER']}/{request.args.get('img')}"
++
++    return send_file(image_path)
+\ No newline at end of file
+diff --git a/vulns/sql_injection/sql_injection_login.py b/vulns/sql_injection/sql_injection_login.py
+--- /dev/null
++++ b/vulns/sql_injection/sql_injection_login.py
+@@ -0,0 +1,44 @@
++from flask import render_template
++import hashlib
++
++
++def sql_injection_login_page(request, app):
++    return render_template(
++        'sql_injection/login.html',
++        sql='',
++        logged=None
++    )
++
++
++def sql_injection_login_api(request, app):
++    form = request.form
++
++    username = form.get('username')
++    password = form.get('password')
++    password_hash = _hash_password(password)
++
++    sql = f"SELECT * FROM users WHERE username='{username}' AND password='{password_hash}'"
++
++    db_result = app.db_helper.execute_read(sql)
++
++    user = list(
++        map(
++            lambda u: {
++                'id': u[0],
++                'username': u[1],
++                'password': u[2]
++            }, 
++            db_result
++        )
++    )[0] if len(db_result) > 0 else None
++
++    return render_template(
++        'sql_injection/login.html',
++        sql=sql,
++        logged=user is not None
++    )
++
++
++def _hash_password(password):
++    md5_pass = hashlib.md5(password.encode('utf-8')).hexdigest()
++    return md5_pass
+\ No newline at end of file
+diff --git a/vulns/sql_injection/sql_injection_search.py b/vulns/sql_injection/sql_injection_search.py
+--- /dev/null
++++ b/vulns/sql_injection/sql_injection_search.py
+@@ -0,0 +1,26 @@
++from flask import render_template
++
++
++def sql_injection_search_page(request, app):
++    search = request.args.get('q')
++
++    sql = f"SELECT * FROM products WHERE name LIKE '%{search}%'"
++
++    db_result = app.db_helper.execute_read(sql)
++
++    products = list(
++        map(
++            lambda p: {
++                'id': p[0],
++                'name': p[1],
++                'price': p[2]
++            },
++            db_result
++        )
++    )
++
++    return render_template(
++        'sql_injection/search.html',
++        sql=sql,
++        products=products
++    )
+diff --git a/vulns/ssrf/ssrf.py b/vulns/ssrf/ssrf.py
+--- /dev/null
++++ b/vulns/ssrf/ssrf.py
+@@ -0,0 +1,45 @@
++import urllib.request
++from flask import render_template
++
++
++def ssrf_page(request, app):
++    return render_template(
++        'ssrf.html'
++    )
++
++
++def ssrf_api(request, app):
++    form = request.form
++
++    name = form['name']
++    email = form['email']
++    original_picture_url = form['imageUrl']
++
++    downloaded_url = _download_image(original_picture_url, app)
++
++    return render_template(
++        'ssrf.html',
++        email=email,
++        name=name,
++        original_url=original_picture_url,
++        profile_picture_url=downloaded_url
++    )
++
++
++def _download_image(url, app):
++    if not url:
++        return ''
++
++    download_image_path = ''
++
++    with urllib.request.urlopen(url) as f:
++        download_image_path = f"{app.config['PUBLIC_UPLOAD_FOLDER']}/downloaded-image.png"
++
++        with open(download_image_path, 'wb') as file:
++            file_content = f.read()
++            file.write(file_content)
++            file.close()
++
++    public_url = f"{app.config['PUBLIC_UPLOADS_URL']}/downloaded-image.png"
++
++    return public_url
+\ No newline at end of file
+diff --git a/vulns/xssinjection/xss_reflected.py b/vulns/xssinjection/xss_reflected.py
+--- /dev/null
++++ b/vulns/xssinjection/xss_reflected.py
+@@ -0,0 +1,26 @@
++from flask import render_template
++
++
++def xss_reflected_page(request, app):
++    search = request.args.get('search')
++
++    products = app.db_helper.execute_read(
++        f"SELECT * FROM products WHERE name LIKE :search",
++        { 'search': f'%{search}%' }
++    )
++
++    products = list(
++        map(
++            lambda p: {
++                'id': p[0],
++                'name': p[1],
++                'price': p[2]
++            },
++            products
++        )
++    )
++
++    return render_template(
++        'xss-reflected.html',
++        products=products
++    )
+diff --git a/vulns/xssinjection/xss_stored.py b/vulns/xssinjection/xss_stored.py
+--- /dev/null
++++ b/vulns/xssinjection/xss_stored.py
+@@ -0,0 +1,15 @@
++from flask import render_template
++
++
++def xss_stored_page(request, app):
++    messages = app.db_helper.execute_read('SELECT * FROM messages', {})
++    messages = list(map(lambda it: it[0], messages))
++
++    return render_template('xss-stored.html', messages=messages)
++
++
++def xss_stored_api(request, app):
++    message = request.form['message']
++    result = app.db_helper.execute_write('INSERT INTO messages (message) VALUES (:msg)', { 'msg': message })
++
++    return xss_stored_page(request, app)
+\ No newline at end of file

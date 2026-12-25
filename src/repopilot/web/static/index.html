@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RepoPilot AI — Agentic Code Review</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M9 21l5-11h4l5 11h-3.2l-1-2.4h-5.6l-1 2.4H9zm5-5h4l-2-4.8L14 16z' fill='white'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <!-- ============================== AUTH ============================== -->
+  <section id="auth-view" class="auth-layout">
+    <div class="auth-hero">
+      <div class="brand brand-large">
+        <span class="brand-mark">A</span>
+        <span class="brand-name">RepoPilot <span>AI</span></span>
+      </div>
+      <h1>Agentic, evidence-backed<br />Python code review.</h1>
+      <p class="auth-sub">
+        Static signals from Ruff and Bandit, repository-aware retrieval, a bounded
+        three-step review agent, and strict comment validation — in one dashboard.
+      </p>
+      <ul class="auth-points">
+        <li><strong>RAG context</strong><span>AST-chunked repository index with cosine retrieval.</span></li>
+        <li><strong>Bounded agent</strong><span>The model can request repository context at most three steps.</span></li>
+        <li><strong>Validated output</strong><span>Structured JSON comments anchored to changed lines, with evidence and deduplication.</span></li>
+        <li><strong>Measured honest benchmark</strong><span>Four configurations compared on precision, recall, FP/PR and latency.</span></li>
+      </ul>
+      <div id="auth-provider-note" class="hero-note"></div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs" role="tablist">
+        <button id="tab-login" class="auth-tab active" role="tab" data-auth-tab="login">Sign in</button>
+        <button id="tab-register" class="auth-tab" role="tab" data-auth-tab="register">Create account</button>
+      </div>
+      <form id="auth-form" novalidate>
+        <label class="field">
+          <span>Email</span>
+          <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input id="auth-password" type="password" autocomplete="current-password" placeholder="At least 8 characters" minlength="8" required />
+        </label>
+        <p id="auth-error" class="form-error" hidden></p>
+        <button id="auth-submit" class="btn btn-primary btn-block" type="submit">Sign in</button>
+      </form>
+      <p class="auth-foot">Accounts and review history are stored locally in SQLite. No data leaves your deployment except GitHub API calls you initiate.</p>
+    </div>
+  </section>
+
+  <!-- ============================== MAIN ============================== -->
+  <div id="main-view" class="app-shell" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">A</span>
+        <span class="brand-name">RepoPilot <span>AI</span></span>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <button class="nav-link active" data-view="dashboard">Dashboard</button>
+        <button class="nav-link" data-view="repositories">Repositories</button>
+        <button class="nav-link" data-view="reviews">Reviews</button>
+        <button class="nav-link" data-view="evaluation">Evaluation</button>
+      </nav>
+      <div class="topbar-right">
+        <span id="provider-pill" class="pill pill-soft" title="Active LLM provider"></span>
+        <span id="user-email" class="user-email"></span>
+        <button id="logout-btn" class="btn btn-ghost btn-small">Log out</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div id="provider-banner" class="banner banner-warn" hidden></div>
+
+      <!-- ---------------------------- DASHBOARD ---------------------------- -->
+      <section id="view-dashboard" class="view">
+        <div class="page-head">
+          <div>
+            <h2>Dashboard</h2>
+            <p class="muted">Run a review on the bundled demo pull request or connect a GitHub repository.</p>
+          </div>
+        </div>
+
+        <div class="stat-grid" id="overview-stats"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>Review the bundled demo pull request</h3>
+              <span class="badge">No GitHub needed</span>
+            </div>
+            <p class="muted">
+              <code>notes/importers.py</code>, <code>notes/db.py</code>, <code>notes/service.py</code> and
+              <code>notes/validation.py</code> contain intentionally unsafe and buggy code. The demo exercises
+              static analysis, retrieval, the bounded agent loop and output validation end to end.
+            </p>
+            <div class="inline-form">
+              <label class="field field-inline">
+                <span>Mode</span>
+                <select id="demo-mode" class="mode-select"></select>
+              </label>
+              <button id="demo-run" class="btn btn-primary">Run demo review</button>
+            </div>
+            <p id="demo-status" class="status-line" hidden></p>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>How a review flows</h3></div>
+            <ol class="pipeline">
+              <li><strong>Static signals</strong><span>Ruff and Bandit findings on added lines (when enabled).</span></li>
+              <li><strong>Index &amp; retrieve</strong><span>Python repository is AST-chunked, embedded and searched for relevant context.</span></li>
+              <li><strong>Bounded agent</strong><span>Up to 3 LLM steps; earlier steps may request more repository context.</span></li>
+              <li><strong>Validate &amp; report</strong><span>Schema, diff-scope, evidence, dedupe, severity/category normalisation, metrics.</span></li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Recent reviews</h3>
+            <button class="btn btn-ghost btn-small" data-goto="reviews">View all</button>
+          </div>
+          <div id="recent-reviews"></div>
+        </div>
+      </section>
+
+      <!-- ---------------------------- REPOSITORIES ---------------------------- -->
+      <section id="view-repositories" class="view" hidden>
+        <div class="page-head">
+          <div>
+            <h2>Repositories</h2>
+            <p class="muted">Connect a public or private GitHub repository, then pick a pull request to review.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Connect a GitHub repository</h3></div>
+          <form id="repo-form" class="repo-form" novalidate>
+            <label class="field field-grow">
+              <span>Repository URL</span>
+              <input id="repo-url" type="url" placeholder="https://github.com/owner/repo" required />
+            </label>
+            <label class="field">
+              <span>GitHub token <em>(optional, never stored)</em></span>
+              <input id="repo-token" type="password" placeholder="ghp_… or github_pat_…" autocomplete="off" />
+            </label>
+            <button id="repo-submit" class="btn btn-primary" type="submit">Connect</button>
+          </form>
+          <p id="repo-status" class="status-line" hidden></p>
+          <p class="hint">Private repositories need a fine-grained or classic token with read access to pull requests and contents. Tokens are used for the request only. Environment <code>GITHUB_TOKEN</code> is used by default when present.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Connected repositories</h3><span id="repo-count" class="badge"></span></div>
+          <div id="repo-list"></div>
+        </div>
+
+        <div class="card" id="pulls-card" hidden>
+          <div class="card-head">
+            <div>
+              <h3 id="pulls-title">Pull requests</h3>
+              <p class="muted small" id="pulls-sub"></p>
+            </div>
+            <div class="inline-form">
+              <select id="pulls-state" class="select-small">
+                <option value="all">All states</option>
+                <option value="open">Open</option>
+                <option value="closed">Closed</option>
+              </select>
+              <button id="pulls-refresh" class="btn btn-ghost btn-small">Refresh</button>
+            </div>
+          </div>
+          <div class="inline-form pulls-controls">
+            <label class="field field-inline">
+              <span>Review mode</span>
+              <select id="pr-mode" class="mode-select"></select>
+            </label>
+            <span class="hint">Inline review posts one PR review with diff-anchored comments.</span>
+          </div>
+          <p id="pulls-status" class="status-line" hidden></p>
+          <div id="pulls-list"></div>
+        </div>
+      </section>
+
+      <!-- ---------------------------- REVIEWS ---------------------------- -->
+      <section id="view-reviews" class="view" hidden>
+        <div id="reviews-history">
+          <div class="page-head">
+            <div>
+              <h2>Reviews</h2>
+              <p class="muted">Every review is saved with comments, validation report, agent trace and metrics.</p>
+            </div>
+            <button id="reviews-refresh" class="btn btn-ghost btn-small">Refresh</button>
+          </div>
+          <div class="card">
+            <div id="reviews-list"></div>
+          </div>
+        </div>
+        <div id="review-detail" hidden></div>
+      </section>
+
+      <!-- ---------------------------- EVALUATION ---------------------------- -->
+      <section id="view-evaluation" class="view" hidden>
+        <div class="page-head">
+          <div>
+            <h2>Benchmark evaluation</h2>
+            <p class="muted">Latest generated report comparing the four review configurations.</p>
+          </div>
+          <button id="eval-refresh" class="btn btn-ghost btn-small">Refresh</button>
+        </div>
+        <div id="evaluation-body"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,880 @@
+--- /dev/null
++++ b/REPOPILOT_FIXES.md
+@@ -0,0 +1,80 @@
++# RepoPilot AI real-world demo — tagged fix log
++
++**Target repository:** [`guiadeappsec/vuln-flask-web-app`](https://github.com/guiadeappsec/vuln-flask-web-app)  
++**Snapshot:** `main` @ `b622a3257938a54e238b17558183a1c8287cd2c5` (commit dated 2022-04-29, MIT licensed, intentionally vulnerable training app)  
++**Review mode:** `llm_rag_static`  
++**Provider actually used:** `offline` (`rules-v1`) — **a deterministic rule-based provider plus Ruff/Bandit, not an LLM**  
++**Changes:** applied only to the local sandbox copy at `C:\Users\mino\AppData\Local\Temp\opencode\repopilot-realworld\vuln-flask-web-app`; **nothing was committed or pushed to GitHub**.
++
++## How the fix tags work
++
++Every fix is marked in the modified source with a comment of the form `# REPOPILOT-FIX [TAG]` (HTML/Jinja comments in templates, `#` in `requirements.txt`). The tags are in-source annotations, **not git tags**. This file maps every tag to its finding, files, and regression test.
++
++## Applied fixes
++
++| Tag | Finding | Original location | Fix applied | Files | Regression test(s) |
++|---|---|---|---|---|---|
++| `SECRETS-1` | Hardcoded reCAPTCHA keys (RepoPilot/Bandit **B105**) and secret key rendered in HTML | `api_keys.py:4`, `templates/base.html` | Keys now read from `GOOGLE_RECAPTCHA_*` environment variables; embedded keys and the browser-side secret variable removed from the template | `api_keys.py`, `templates/base.html` | `test_no_known_secret_literals_render_or_remain_in_fixed_sources` |
++| `SECRETS-2` | Hardcoded unused DB host/user/password (RepoPilot/Bandit **B105**) | `db_helper.py:14` | Removed the unused credential attributes (the demo uses SQLite only) | `db_helper.py` | `test_no_known_secret_literals_render_or_remain_in_fixed_sources` |
++| `SQLI-1` | SQL injection in login (RepoPilot/Bandit **B608**) | `vulns/sql_injection/sql_injection_login.py:20` | Replaced f-string SQL with `SELECT * FROM users WHERE username = :username`; password verified in Python | `vulns/sql_injection/sql_injection_login.py` | `test_sql_injection_login_does_not_bypass_authentication` |
++| `SQLI-2` | SQL injection in product search (RepoPilot/Bandit **B608**) | `vulns/sql_injection/sql_injection_search.py:7` | Replaced f-string SQL with `LIKE :search` and a bound parameter | `vulns/sql_injection/sql_injection_search.py` | `test_sql_injection_search_is_parameterized` |
++| `SQLI-3` | Placeholder-less f-string (**F541**) and **B608 false positive** on an already-parameterized query | `vulns/idor/idor.py:17` | Static parameterized query without the `f` prefix; no user input is interpolated | `vulns/idor/idor.py` | `test_idor_uses_signed_session_and_cannot_be_switched_with_cookie` |
++| `HASH-1` | Weak MD5 password hashing (RepoPilot/Bandit **B324** twice) and MD5 seed digests | `vulns/idor/idor.py:14`, `vulns/sql_injection/sql_injection_login.py:43`, `db_helper.py:73-75` | Salted `werkzeug.security.generate_password_hash` for seeded users and `check_password_hash` for verification; MD5 removed | `db_helper.py`, `vulns/idor/idor.py`, `vulns/sql_injection/sql_injection_login.py` | `test_passwords_are_salted_hashes_not_md5` |
++| `UPLOAD-1` | OS command injection via `os.system` (RepoPilot/Bandit **B605** at lines 31 and 49) | `vulns/file_upload/file_upload.py` | Removed both shell calls. Uploads are decoded, validated, resized 50% and re-encoded to PNG in-process with Pillow; `os.replace` moves the result | `vulns/file_upload/file_upload.py`, `requirements.txt` (`DEPS-1`) | `test_file_upload_sanitizes_names_and_never_calls_a_shell` |
++| `UPLOAD-2` | Unsafe upload filename: `../` write outside the upload dir, NUL/extension bypass, attacker-controlled output path (manual finding; not reported by RepoPilot) | `vulns/file_upload/file_upload.py:15-49` | `secure_filename`, basename + extension allowlist (`png/jpg/jpeg`), 25 MP limit, fixed generated output name, all files kept under temp/public upload dirs, invalid image bytes rejected | `vulns/file_upload/file_upload.py`, `app.py` | `test_file_upload_sanitizes_names_and_never_calls_a_shell`, `test_file_upload_rejects_invalid_extensions_and_fake_images` |
++| `IDOR-1` | IDOR: `user_id` and `session_token` stored in client-controlled cookies; plus undefined name `user` (RepoPilot/Ruff **F821**) | `vulns/idor/idor.py:31-47` | Replaced cookies with Flask's signed session; login stores the verified user id in `session['user_id']`; profile loads only that id. Editing a `user_id` cookie no longer changes the account | `vulns/idor/idor.py`, `app.py` | `test_idor_uses_signed_session_and_cannot_be_switched_with_cookie` |
++| `SESSION-1` | No application secret, insecure session defaults, unbounded upload body | `app.py` | `SECRET_KEY` from `FLASK_SECRET_KEY` or random per-process fallback; `SESSION_COOKIE_HTTPONLY=True`; `SESSION_COOKIE_SAMESITE='Lax'`; `MAX_CONTENT_LENGTH=5 MB` | `app.py` | `test_idor_uses_signed_session_and_cannot_be_switched_with_cookie` |
++| `SSRF-1` | SSRF via unrestricted `urllib.request.urlopen` (RepoPilot/Bandit **B310**); `file://` and internal hosts reachable | `vulns/ssrf/ssrf.py:35` | Only public `http`/`https` URLs on ports 80/443; reject userinfo; resolve every address and require all to be globally routable; re-validate redirect targets; 5 s timeout; 2 MB cap; raster `image/*` content-type allowlist; 400 response with user-visible error | `vulns/ssrf/ssrf.py`, `templates/ssrf.html` | `test_ssrf_blocks_file_private_loopback_metadata_and_odd_ports`, `test_ssrf_validator_requires_every_resolved_address_to_be_public` |
++| `PATH-1` | Path traversal in image endpoint (manual finding; RepoPilot did **not** flag it) | `vulns/path_traversal/path_traversal.py:12-14` | Replaced string-built path + `send_file` with `send_from_directory(PUBLIC_IMG_FOLDER, filename)` (Werkzeug safe join) | `vulns/path_traversal/path_traversal.py` | `test_path_traversal_is_blocked` |
++| `XSS-1` | Reflected XSS via `{% autoescape false %}` (manual finding; RepoPilot did **not** flag it) | `templates/xss-reflected.html:11` | Removed the autoescape bypass so Jinja escapes the query string | `templates/xss-reflected.html`, `vulns/xssinjection/xss_reflected.py` | `test_reflected_xss_is_escaped` |
++| `XSS-2` | Stored XSS via `{% autoescape false %}` (manual finding; RepoPilot did **not** flag it) | `templates/xss-stored.html:33` | Removed the autoescape bypass so stored messages are HTML-escaped | `templates/xss-stored.html` | `test_stored_xss_is_escaped` |
++| `IFRAME-1` | Arbitrary iframe injection / external page framing (manual finding; RepoPilot did **not** flag it) | `vulns/iframe_injection/iframe_injection.py:5` | Only HTML filenames actually present in `static/pages/` are accepted; anything else falls back to local `about.html`; URL is generated with `url_for('static', ...)` | `vulns/iframe_injection/iframe_injection.py` | `test_iframe_injection_is_restricted_to_local_pages` |
++| `AUTH-1` | API-key comparison not constant time; unused `redirect`/`url_for` imports (Ruff **F401** ×2 on one line) | `middlewares.py:3,13` | `hmac.compare_digest` over UTF-8 bytes; removed unused imports; kept optional-key demo behavior intact | `middlewares.py` | `test_security_fixes` suite (regression smoke through all routes) |
++| `BUG-1` | Mutable default argument `params={}` (RepoPilot/Ruff **B006**) | `db_helper.py:26` | Default is now `None`, replaced with a fresh `{}` per call | `db_helper.py` | `test_security_fixes` suite |
++| `LINT-1` | Unused import `flask.send_file` (RepoPilot/Ruff **F401**) | `vulns/iframe_injection/iframe_injection.py:1` | Removed the import | `vulns/iframe_injection/iframe_injection.py` | Ruff check |
++| `LINT-2` | Unused local variable `result` (RepoPilot/Ruff **F841**) | `vulns/xssinjection/xss_stored.py:13` | Dropped the unused assignment | `vulns/xssinjection/xss_stored.py` | Ruff check |
++| `LINT-3` | Placeholder-less f-string on an already-parameterized query (RepoPilot/Ruff **F541**; **B608 false positive**) | `vulns/xssinjection/xss_reflected.py:8` | Plain string literal, bound `:search` parameter unchanged | `vulns/xssinjection/xss_reflected.py` | `test_reflected_xss_is_escaped` |
++| `DEPS-1` | Safe image resizing needs a non-shell decoder | `requirements.txt` | Added `Pillow>=10.0.0` | `requirements.txt` | Upload tests run with Pillow 13.0.0 |
++
++Additionally, Ruff's import-sorting pass (`I001`) normalized import order in touched files plus `prod.py` and `util.py`; those are style-only edits with no behavior change.
++
++## RepoPilot findings: true positives vs noise
++
++The initial full-snapshot review produced **20 comments** (12 high, 5 medium, 3 low), all from static tools; the offline rule provider found nothing extra in this code.
++
++- **Raw tool diagnostics:** Ruff 9 + Bandit 12 = 21. RepoPilot merges the two unused-import `F401` messages on `middlewares.py:3` into one comment, yielding 20.
++- **Confirmed / actionable (17 of 20 comments):**
++  - Bandit: `B605` ×2 (OS command injection), `B324` ×2 (MD5), `B105` ×2 (hardcoded credential literals), `B310` ×1 (SSRF-capable URL fetch), `B608` ×2 (real SQL injection in `sql_injection_login.py:20` and `sql_injection_search.py:7`).
++  - Ruff: `B006` ×1, `F401` ×2 (after merging same-line imports), `F541` ×3, `F821` ×1, `F841` ×1.
++  - Note: the two `B105` values in `api_keys.py` are Google's published reCAPTCHA **test** keys, not live secrets; the `db_helper.py` password was unused. They were still removed to eliminate hardcoded credential patterns and the template's secret exposure.
++- **False positives (3 of 20 comments):**
++  - `B608` on `vulns/idor/idor.py:17`, `vulns/idor/idor.py:47`, and `vulns/xssinjection/xss_reflected.py:8`. Each query already used named bound parameters; the only real problem on those lines was the placeholder-less `f` prefix (`F541`), which was fixed. The f-strings contained no interpolation from user input.
++- **High-impact issues RepoPilot/Ruff/Bandit did NOT report (found by manual inspection and also fixed):**
++  - Path traversal in `path_traversal_image` (`PATH-1`).
++  - Reflected and stored XSS from `autoescape false` templates (`XSS-1`, `XSS-2`).
++  - Arbitrary external iframe URLs (`IFRAME-1`).
++  - IDOR design flaw: trust in the `user_id` cookie (`IDOR-1`; only the downstream `F821` symptom was flagged).
++  - Upload path traversal / unsafe filename handling (`UPLOAD-2`; only the `os.system` calls were flagged).
++- **Tooling bug found and fixed in RepoPilot itself while running this demo:** `GitHubClient.download_tarball()` sent `Accept: application/x-gzip`, which GitHub rejects with HTTP 415, and the streaming error path crashed with `httpx.ResponseNotRead` because the error body had not been read. Fixed in `src/repopilot/github.py` and covered in `tests/test_github_service.py`.
++
++## Verification
++
++| Check | Before | After |
++|---|---|---|
++| RepoPilot `llm_rag_static` comments (offline provider) | 20 (12 high, 5 medium, 3 low) | **0** |
++| RepoPilot agent loop | 3/3 steps, stop `final` | 3/3 steps, stop `final` |
++| Ruff (`E4,E7,E9,F,B`) | 9 errors | **0** |
++| Bandit (project config) | 12 issues | **0** |
++| Security regression tests (`verification/test_security_fixes.py`) | n/a | **13/13 passed** |
++
++- Full RepoPilot review reports: [`before/review.md`](before/review.md) / [`after/review.md`](after/review.md); raw JSON in `before/review.json` and `after/review.json`; machine-readable totals in [`stats.json`](stats.json).
++- Tests were executed in an isolated Python 3.12 venv containing Flask 3.1.3 and Pillow 13.0.0. The repo's 2022 pinned `requirements.txt` was not installed wholesale; `Pillow>=10.0.0` was added for the fix. Test log: [`verification/test_results.txt`](verification/test_results.txt).
++- A full unified diff of the app changes is in [`fixes.patch`](fixes.patch).
++
++## Residual notes and honest limitations
++
++- **No LLM ran.** The review shown here used RepoPilot's offline `rules-v1` provider plus Ruff and Bandit. It does not demonstrate real-LLM reasoning quality or the project's LLM-backed benchmark numbers.
++- This is an **intentionally vulnerable teaching app**. Two deliberate demo behaviors remain: `VULN_FLASK_APP_API_KEY` is optional (unset = open access, by design), and `POST /reset-database` is unauthenticated (the Reset button relies on it). They are not production-ready controls; do not deploy this demo publicly.
++- The SSRF fix validates DNS resolution before connecting and on each redirect. A determined attacker with control of DNS could attempt DNS rebinding between validation and connection; a production fetcher should additionally pin the validated IP at connect time and isolate egress. For this demo, all tested file/private/loopback/link-local/userinfo/non-standard-port and redirect cases are blocked.
++- The IDOR flow now uses Flask's signed session cookie. For any real deployment, set a strong `FLASK_SECRET_KEY` environment variable, serve over HTTPS, and set `SESSION_COOKIE_SECURE=True`.
++- The reCAPTCHA values were removed from source/template; no reCAPTCHA flow is wired up in this demo app.
+--- a/api_keys.py
++++ b/api_keys.py
+@@ -1,4 +1,7 @@
+-# this file contain some samples of api keys.
++import os
+ 
+-GOOGLE_RECAPTCHA_SITE_KEY = '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'
+-GOOGLE_RECAPTCHA_SECRET_KEY = '6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe'
++# REPOPILOT-FIX [SECRETS-1] Load reCAPTCHA keys from the environment instead of
++# committing literal credentials. These values were Google's public test keys,
++# but hardcoded secrets should never live in source control.
++GOOGLE_RECAPTCHA_SITE_KEY = os.environ.get("GOOGLE_RECAPTCHA_SITE_KEY", "")
++GOOGLE_RECAPTCHA_SECRET_KEY = os.environ.get("GOOGLE_RECAPTCHA_SECRET_KEY", "")
+--- a/app.py
++++ b/app.py
+@@ -1,20 +1,31 @@
+-from flask import Flask, render_template, request, redirect, url_for
+-from vulns.sql_injection.sql_injection_login import sql_injection_login_page, sql_injection_login_api
+-from vulns.sql_injection.sql_injection_search import sql_injection_search_page
+-from vulns.file_upload.file_upload import file_upload_page, file_upload_api
+-from vulns.xssinjection.xss_reflected import xss_reflected_page
+-from vulns.xssinjection.xss_stored import xss_stored_page, xss_stored_api
+-from vulns.ssrf.ssrf import ssrf_page, ssrf_api
+-from vulns.path_traversal.path_traversal import path_traversal_page, path_traversal_image
+-from vulns.idor.idor import idor_login_page, idor_login_api, idor_profile_page
+-from vulns.iframe_injection.iframe_injection import iframe_injection_page
+-from util import get_root_dir
++import os
++import secrets
++
+ from db_helper import db_helper
+ from db_models import db_models
++from flask import Flask, redirect, render_template, request, url_for
+ from middlewares import require_api_key
+-
++from util import get_root_dir
++from vulns.file_upload.file_upload import file_upload_api, file_upload_page
++from vulns.idor.idor import idor_login_api, idor_login_page, idor_profile_page
++from vulns.iframe_injection.iframe_injection import iframe_injection_page
++from vulns.path_traversal.path_traversal import path_traversal_image, path_traversal_page
++from vulns.sql_injection.sql_injection_login import (
++    sql_injection_login_api,
++    sql_injection_login_page,
++)
++from vulns.sql_injection.sql_injection_search import sql_injection_search_page
++from vulns.ssrf.ssrf import ssrf_api, ssrf_page
++from vulns.xssinjection.xss_reflected import xss_reflected_page
++from vulns.xssinjection.xss_stored import xss_stored_api, xss_stored_page
+ 
+ app = Flask(__name__)
++# REPOPILOT-FIX [SESSION-1] Sign session cookies with an env-provided secret (or
++# a random per-process fallback) and enable HttpOnly/SameSite cookie flags.
++app.config['SECRET_KEY'] = os.environ.get('FLASK_SECRET_KEY') or secrets.token_hex(32)
++app.config['SESSION_COOKIE_HTTPONLY'] = True
++app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
++app.config['MAX_CONTENT_LENGTH'] = 5 * 1024 * 1024
+ 
+ app.config['TEMP_UPLOAD_FOLDER'] = f"{get_root_dir()}/temp/uploads"
+ app.config['PUBLIC_UPLOAD_FOLDER'] = f"{get_root_dir()}/static/uploads"
+@@ -22,6 +33,13 @@
+ app.config['STATIC_BASE_URL'] = '/static'
+ app.config['PUBLIC_UPLOADS_URL'] = f"{app.config['STATIC_BASE_URL']}/uploads"
+ 
++
++for _upload_folder in (
++    app.config['TEMP_UPLOAD_FOLDER'],
++    app.config['PUBLIC_UPLOAD_FOLDER'],
++    app.config['PUBLIC_IMG_FOLDER'],
++):
++    os.makedirs(_upload_folder, exist_ok=True)
+ 
+ db_helper.initialize()
+ app.db_helper = db_helper
+--- a/db_helper.py
++++ b/db_helper.py
+@@ -1,6 +1,8 @@
++import os
+ import sqlite3
+-import os
++
+ from util import get_root_dir
++from werkzeug.security import generate_password_hash
+ 
+ 
+ class DbHelper:
+@@ -8,22 +10,25 @@
+     def __init__(self) -> None:
+         self.DB_FILE_PATH = f'{get_root_dir()}/temp/database.db'
+ 
+-        self.host = '10.0.0.99'
+-        self.port = 3306
+-        self.user = 'MyDbUser'
+-        self.password = 'M1DbPassword'
+-
++        # REPOPILOT-FIX [SECRETS-2] Removed unused hardcoded database host/user/
++        # password attributes. This demo only uses a local SQLite file.
+ 
+     def initialize(self):
++        os.makedirs(os.path.dirname(self.DB_FILE_PATH), exist_ok=True)
+         db_exists = os.path.exists(self.DB_FILE_PATH)
+ 
+         if db_exists:
+             return
+-        
++
+         self._create_database()
+ 
+-    
+-    def execute_read(self, sql, params={}):
++
++    def execute_read(self, sql, params=None):
++        # REPOPILOT-FIX [BUG-1] Use None instead of a mutable dict default so
++        # each call gets a fresh mapping.
++        if params is None:
++            params = {}
++
+         con = None
+         try:
+             con = self._get_db_connection()
+@@ -52,13 +57,13 @@
+         except Exception as err:
+             if con is not None:
+                 con.rollback()
+-            
++
+             raise err
+         finally:
+             if con is not None:
+                 con.close()
+ 
+-    
++
+     def reset_database(self):
+         os.remove(self.DB_FILE_PATH)
+         self.initialize()
+@@ -71,16 +76,24 @@
+             cur = con.cursor()
+ 
+             cur.execute('CREATE TABLE users (id integer, username text, password text, is_admin integer)')
+-            cur.execute('INSERT INTO users VALUES (1, "admin", "e64b78fc3bc91bcbc7dc232ba8ec59e0", 1)') # password: Admin123
+-            cur.execute('INSERT INTO users VALUES (2, "robso", "b3c634c91e1711c794704a031918a34b", 0)') # password: robso1980
+-            
++            # REPOPILOT-FIX [HASH-1] Store salted Werkzeug password hashes instead
++            # of MD5 digests, and bind the seed values as SQL parameters.
++            cur.execute(
++                'INSERT INTO users VALUES (?, ?, ?, ?)',
++                (1, 'admin', generate_password_hash('Admin123'), 1),
++            )
++            cur.execute(
++                'INSERT INTO users VALUES (?, ?, ?, ?)',
++                (2, 'robso', generate_password_hash('robso1980'), 0),
++            )
++
+             cur.execute('CREATE TABLE messages (message text)')
+             cur.execute('INSERT INTO messages (message) VALUES ("This is vulnerable to stored xss")')
+-            
++
+             cur.execute('CREATE TABLE products (id integer, name text, value real)')
+             cur.execute('INSERT INTO products VALUES (1, "Uno", 9.99)')
+             cur.execute('INSERT INTO products VALUES (2, "Sword", 749.50)')
+-            
++
+             con.commit()
+             con.close()
+         finally:
+--- a/middlewares.py
++++ b/middlewares.py
+@@ -1,17 +1,23 @@
++import hmac
+ import os
+ from functools import wraps
+-from flask import request, redirect, url_for, render_template_string
+ 
++from flask import render_template_string, request
+ 
+ API_KEY = os.environ.get('VULN_FLASK_APP_API_KEY')
+ 
+-# Decorator to check if user is logged in
++
++# Decorator to check if the caller supplied the configured API key
+ def require_api_key(f):
+     @wraps(f)
+     def wrap(*args, **kwargs):
+-        api_key = request.cookies.get('api_key')
+-        if API_KEY is None or api_key == API_KEY:
++        if API_KEY is None:
+             return f(*args, **kwargs)
+-        else:
+-            return render_template_string('no api key found'), 401
++
++        # REPOPILOT-FIX [AUTH-1] Compare API keys in constant time; also removes
++        # the unused flask imports flagged by Ruff.
++        api_key = request.cookies.get('api_key') or ''
++        if hmac.compare_digest(api_key.encode('utf-8'), API_KEY.encode('utf-8')):
++            return f(*args, **kwargs)
++        return render_template_string('no api key found'), 401
+     return wrap
+--- a/prod.py
++++ b/prod.py
+@@ -1,5 +1,4 @@
++from app import app
+ from waitress import serve
+ 
+-from app import app
+-
+ serve(app, listen='*:5000')
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -11,3 +11,6 @@
+ urllib3==1.26.8
+ waitress==2.1.1
+ Werkzeug==2.0.1
++# REPOPILOT-FIX [DEPS-1] Pillow decodes and resizes uploads in-process, replacing
++# shell-based ImageMagick/convert calls.
++Pillow>=10.0.0
+--- a/templates/base.html
++++ b/templates/base.html
+@@ -17,14 +17,9 @@
+ 
+     <script src="{{ url_for('static', filename='assets/axios.min.js') }}"></script>
+     <script src="{{ url_for('static', filename='assets/global.js') }}"></script>
+-    <script>
+-        // var googleCaptchaKey = '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI';
+-        // var googleCatpchaSecretKey = '6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe';
+-
+-        var googleCaptchaKey = '{{ GOOGLE_RECAPTCHA_SITE_KEY }}';
+-        var googleCatpchaSecretKey = '{{ GOOGLE_RECAPTCHA_SECRET_KEY }}';
+-
+-    </script>
++    <!-- REPOPILOT-FIX [SECRETS-1] Removed embedded reCAPTCHA test keys. Load any
++         browser-safe site key from server-side configuration; never render the
++         secret key in HTML. -->
+ 
+     {% block js %}{% endblock %}
+ </body>
+--- a/templates/ssrf.html
++++ b/templates/ssrf.html
+@@ -3,6 +3,10 @@
+ 
+ <section class="section">
+   <h1 class="title">SSRF</h1>
++
++  {% if error %}
++  <div class="notification is-danger">{{ error }}</div>
++  {% endif %}
+ 
+ 
+   <div class="block">
+--- a/templates/xss-reflected.html
++++ b/templates/xss-reflected.html
+@@ -10,9 +10,9 @@
+     <p>
+       Result for query <i>search</i>:
+       
+-      {% autoescape false %}
+-        {{ request.args.get('search') }}
+-      {% endautoescape %}
++      {# REPOPILOT-FIX [XSS-1] Jinja autoescaping is enabled; the '|safe' /
++         autoescape false bypass was removed from this reflected value. #}
++      {{ request.args.get('search') }}
+     </p>
+   </div>
+ 
+--- a/templates/xss-stored.html
++++ b/templates/xss-stored.html
+@@ -26,15 +26,15 @@
+ 
+   <h2 class="subtitle">Messages</h2>
+   <div class="content">
+-    {% autoescape false %}
+-        {% for msg in messages %}
+-            <article class="message">
+-              <div class="message-body">
+-                {{ msg }}
+-              </div>
+-            </article>
+-        {% endfor %}
+-    {% endautoescape %}
++    {# REPOPILOT-FIX [XSS-2] Jinja autoescaping is enabled; the 'autoescape false'
++       bypass that rendered stored messages as raw HTML was removed. #}
++    {% for msg in messages %}
++        <article class="message">
++          <div class="message-body">
++            {{ msg }}
++          </div>
++        </article>
++    {% endfor %}
+   </div>
+ </div>
+ </section>
+--- a/util.py
++++ b/util.py
+@@ -1,6 +1,7 @@
+ import os
+ 
+ from flask import url_for
++
+ 
+ def get_root_dir():
+     return os.getcwd()
+--- a/vulns/file_upload/file_upload.py
++++ b/vulns/file_upload/file_upload.py
+@@ -1,10 +1,13 @@
+ import os
++from pathlib import Path
++
+ from flask import render_template
+-from pathlib import Path
++from PIL import Image, UnidentifiedImageError
+ from util import get_uploads_folder_url
++from werkzeug.utils import secure_filename
+ 
+-
+-ALLOWED_EXTENSIONS = ['.png', '.jpeg', '.jpg']
++ALLOWED_EXTENSIONS = {'.png', '.jpeg', '.jpg'}
++MAX_IMAGE_PIXELS = 25_000_000
+ 
+ 
+ def file_upload_page():
+@@ -12,42 +15,69 @@
+ 
+ 
+ def file_upload_api(request, app):
+-    file = request.files['file']
++    upload = request.files.get('file')
++    if upload is None or not upload.filename:
++        return {'message': 'No file provided'}, 400
+ 
+-    if not _validate_file(file.filename):
++    # REPOPILOT-FIX [UPLOAD-2] Normalize the untrusted filename before use so
++    # traversal segments, NUL bytes and shell metacharacters are removed.
++    filename = secure_filename(upload.filename)
++    if not filename or not _validate_file(filename):
+         return {
+             'message': 'Invalid file extension',
+-            'allowed_ext': ALLOWED_EXTENSIONS,
+-            'filename': file.filename
++            'allowed_ext': sorted(ALLOWED_EXTENSIONS),
++            'filename': upload.filename,
+         }, 422
+ 
+-    saved_file_result = _save_temp_file(file, app)
+-    saved_file_path = saved_file_result['saved_path']
++    try:
++        saved_file_path = _save_temp_file(upload, filename, app)
++    except (OSError, ValueError, UnidentifiedImageError):
++        return {'message': 'Invalid or unsupported image file'}, 422
+ 
+     file_name = Path(saved_file_path).name
+-
+-    public_upload_file_path = os.path.join(app.config['PUBLIC_UPLOAD_FOLDER'], file_name)
+-    
+-    os.system(f'mv {saved_file_path} {public_upload_file_path}')
+-
+     return render_template('file_upload.html', file_url=f'{get_uploads_folder_url()}/{file_name}')
+ 
+ 
+ def _validate_file(filename):
+-    extension = os.path.splitext(filename)[1]
++    if not filename or filename != Path(filename).name:
++        return False
++    extension = Path(filename).suffix.lower()
+     return extension in ALLOWED_EXTENSIONS
+ 
+ 
+-def _save_temp_file(file, app):
+-    original_file_name = file.filename
+-    temp_upload_file_path = os.path.join(app.config['TEMP_UPLOAD_FOLDER'], original_file_name)
+-    file.save(temp_upload_file_path)
+-    
+-    resized_image_path = f'{temp_upload_file_path}.min.png'
+-    # https://imagemagick.org/script/convert.php
+-    command = f'convert "{temp_upload_file_path}" -resize 50% "{resized_image_path}"'
+-    os.system(command)
++def _save_temp_file(file, filename, app):
++    # REPOPILOT-FIX [UPLOAD-1] Replaced os.system("mv ...") and shell-based
++    # ImageMagick calls with shutil/os.replace and in-process Pillow decoding and
++    # resizing. User-controlled filenames never reach a command shell.
++    # REPOPILOT-FIX [UPLOAD-2] Re-encode uploads as PNG and keep every path under
++    # the configured temp/public upload directories.
++    temp_dir = Path(app.config['TEMP_UPLOAD_FOLDER'])
++    public_dir = Path(app.config['PUBLIC_UPLOAD_FOLDER'])
++    temp_dir.mkdir(parents=True, exist_ok=True)
++    public_dir.mkdir(parents=True, exist_ok=True)
+ 
+-    return {
+-        'saved_path': resized_image_path
+-    }
++    safe_name = secure_filename(filename)
++    if not safe_name or safe_name != filename or not _validate_file(safe_name):
++        raise ValueError('Unsafe filename')
++
++    temp_path = temp_dir / safe_name
++    resized_name = f'{Path(safe_name).stem}.min.png'
++    resized_path = temp_dir / resized_name
++    final_path = public_dir / resized_name
++
++    file.save(temp_path)
++    try:
++        with Image.open(temp_path) as image:
++            if image.width * image.height > MAX_IMAGE_PIXELS:
++                raise ValueError('Image is too large')
++            with image.convert('RGB') as rgb:
++                with rgb.resize(
++                    (max(1, image.width // 2), max(1, image.height // 2)),
++                    Image.Resampling.LANCZOS,
++                ) as resized:
++                    resized.save(resized_path, format='PNG')
++        os.replace(resized_path, final_path)
++    finally:
++        temp_path.unlink(missing_ok=True)
++
++    return final_path
+--- a/vulns/idor/idor.py
++++ b/vulns/idor/idor.py
+@@ -1,5 +1,5 @@
+-import hashlib
+-from flask import render_template, make_response, redirect, url_for
++from flask import redirect, render_template, session, url_for
++from werkzeug.security import check_password_hash
+ 
+ 
+ def idor_login_page(request, app):
+@@ -9,55 +9,49 @@
+ def idor_login_api(request, app):
+     form = request.form
+ 
+-    username = form.get('username')
+-    password = form.get('password')
+-    password = hashlib.md5(password.encode('utf-8')).hexdigest()
++    username = form.get('username') or ''
++    password = form.get('password') or ''
+ 
++    # REPOPILOT-FIX [HASH-1] Verify the salted password hash in constant time
++    # instead of comparing MD5 digests.
++    # REPOPILOT-FIX [SQLI-3] Use a static, parameterized query (the previous
++    # f-string without placeholders was a Bandit B608 false positive).
+     db_result = app.db_helper.execute_read(
+-        f"SELECT * FROM users WHERE username=:username AND password=:password",
+-        { 'username': username, 'password': password }
++        "SELECT * FROM users WHERE username = :username",
++        {'username': username},
+     )
+ 
+-    if len(db_result) == 0:
++    user = None
++    if db_result:
++        candidate = app.db_models.UserDbModel(db_result[0])
++        if check_password_hash(candidate.password, password):
++            user = candidate
++
++    if user is None:
+         return render_template('idor/idor_login.html', error=True)
+ 
+-    user = list(
+-        map(
+-            lambda u: app.db_models.UserDbModel(u), 
+-            db_result
+-        )
+-    )[0]
+-
+-    resp = make_response(redirect(url_for('idor_profile')))
+-
+-    resp.set_cookie('user_id', str(user.id))
+-    resp.set_cookie('session_token', str(user.password))
+-
+-    return resp
++    # REPOPILOT-FIX [IDOR-1] Trust only a signed Flask session, never mutable
++    # user_id/session_token cookies. This also resolves the undefined `user`
++    # reference (Ruff F821) and the missing session token check.
++    session.clear()
++    session['user_id'] = user.id
++    return redirect(url_for('idor_profile'))
+ 
+ 
+ def idor_profile_page(request, app):
+-    if request.cookies.get('session_token') != user.password:
++    # REPOPILOT-FIX [IDOR-1] Load the profile from the signed session identity.
++    # Editing a user_id cookie cannot switch accounts.
++    user_id = session.get('user_id')
++    if user_id is None:
+         return redirect(url_for('idor_login'))
+-    
+-
+-    user_id = request.cookies.get('user_id')
+ 
+     db_result = app.db_helper.execute_read(
+-        f"SELECT * FROM users WHERE id=:user_id",
+-        { 'user_id': user_id }
++        "SELECT * FROM users WHERE id = :user_id",
++        {'user_id': user_id},
+     )
+ 
+     if len(db_result) == 0:
+         return render_template('idor/idor_profile.html', user=None), 404
+ 
+-    user = list(
+-        map(
+-            lambda u: app.db_models.UserDbModel(u),
+-            db_result
+-        )
+-    )[0]
+-
++    user = app.db_models.UserDbModel(db_result[0])
+     return render_template('idor/idor_profile.html', user=user)
+-
+-
+--- a/vulns/iframe_injection/iframe_injection.py
++++ b/vulns/iframe_injection/iframe_injection.py
+@@ -1,6 +1,18 @@
+-from flask import render_template, send_file
++from pathlib import Path
++
++from flask import render_template, url_for
++
++# REPOPILOT-FIX [LINT-1] Removed the unused flask.send_file import (Ruff F401).
+ 
+ 
+ def iframe_injection_page(request, app):
+-    iframe_url = request.args.get('page')
++    # REPOPILOT-FIX [IFRAME-1] Restrict iframe sources to bundled HTML pages in
++    # static/pages. Arbitrary external URLs (including javascript: or phishing
++    # pages) fall back to the local about page.
++    pages_dir = Path(app.static_folder) / 'pages'
++    allowed_pages = {page.name for page in pages_dir.glob('*.html')}
++    requested = Path(request.args.get('page') or '').name
++    page = requested if requested in allowed_pages else 'about.html'
++    iframe_url = url_for('static', filename=f'pages/{page}')
++
+     return render_template("iframe_injection.html", iframe_url=iframe_url)
+--- a/vulns/path_traversal/path_traversal.py
++++ b/vulns/path_traversal/path_traversal.py
+@@ -1,7 +1,4 @@
+-
+-
+-
+-from flask import render_template, send_file
++from flask import abort, render_template, send_from_directory
+ 
+ 
+ def path_traversal_page(request, app):
+@@ -9,6 +6,10 @@
+ 
+ 
+ def path_traversal_image(request, app):
+-    image_path = f"{app.config['PUBLIC_IMG_FOLDER']}/{request.args.get('img')}"
++    # REPOPILOT-FIX [PATH-1] send_from_directory performs safe path joining and
++    # rejects ../ segments, so only files inside PUBLIC_IMG_FOLDER are served.
++    filename = request.args.get('img') or ''
++    if not filename:
++        abort(404)
+ 
+-    return send_file(image_path)
++    return send_from_directory(app.config['PUBLIC_IMG_FOLDER'], filename)
+--- a/vulns/sql_injection/sql_injection_login.py
++++ b/vulns/sql_injection/sql_injection_login.py
+@@ -1,5 +1,5 @@
+ from flask import render_template
+-import hashlib
++from werkzeug.security import check_password_hash
+ 
+ 
+ def sql_injection_login_page(request, app):
+@@ -13,32 +13,20 @@
+ def sql_injection_login_api(request, app):
+     form = request.form
+ 
+-    username = form.get('username')
+-    password = form.get('password')
+-    password_hash = _hash_password(password)
++    username = form.get('username') or ''
++    password = form.get('password') or ''
+ 
+-    sql = f"SELECT * FROM users WHERE username='{username}' AND password='{password_hash}'"
++    # REPOPILOT-FIX [SQLI-1] Bind user input as a SQL parameter so quotes and
++    # comment markers are data, not SQL syntax.
++    sql = "SELECT * FROM users WHERE username = :username"
++    db_result = app.db_helper.execute_read(sql, {'username': username})
+ 
+-    db_result = app.db_helper.execute_read(sql)
+-
+-    user = list(
+-        map(
+-            lambda u: {
+-                'id': u[0],
+-                'username': u[1],
+-                'password': u[2]
+-            }, 
+-            db_result
+-        )
+-    )[0] if len(db_result) > 0 else None
++    # REPOPILOT-FIX [HASH-1] Verify the salted password hash in Python; the old
++    # MD5 helper (_hash_password) has been removed.
++    logged = bool(db_result) and check_password_hash(db_result[0][2], password)
+ 
+     return render_template(
+         'sql_injection/login.html',
+         sql=sql,
+-        logged=user is not None
++        logged=logged
+     )
+-
+-
+-def _hash_password(password):
+-    md5_pass = hashlib.md5(password.encode('utf-8')).hexdigest()
+-    return md5_pass
+--- a/vulns/sql_injection/sql_injection_search.py
++++ b/vulns/sql_injection/sql_injection_search.py
+@@ -2,11 +2,12 @@
+ 
+ 
+ def sql_injection_search_page(request, app):
+-    search = request.args.get('q')
++    search = request.args.get('q') or ''
+ 
+-    sql = f"SELECT * FROM products WHERE name LIKE '%{search}%'"
+-
+-    db_result = app.db_helper.execute_read(sql)
++    # REPOPILOT-FIX [SQLI-2] Use a named parameter for the LIKE pattern instead
++    # of interpolating the query string into the SQL statement.
++    sql = "SELECT * FROM products WHERE name LIKE :search"
++    db_result = app.db_helper.execute_read(sql, {'search': f'%{search}%'})
+ 
+     products = list(
+         map(
+--- a/vulns/ssrf/ssrf.py
++++ b/vulns/ssrf/ssrf.py
+@@ -1,5 +1,15 @@
++import ipaddress
++import os
++import socket
++import urllib.error
+ import urllib.request
++from urllib.parse import urlsplit
++
+ from flask import render_template
++
++MAX_IMAGE_BYTES = 2 * 1024 * 1024
++ALLOWED_URL_PORTS = {None, 80, 443}
++ALLOWED_IMAGE_TYPES = {'image/png', 'image/jpeg', 'image/gif', 'image/webp'}
+ 
+ 
+ def ssrf_page(request, app):
+@@ -11,35 +21,105 @@
+ def ssrf_api(request, app):
+     form = request.form
+ 
+-    name = form['name']
+-    email = form['email']
+-    original_picture_url = form['imageUrl']
++    name = form.get('name', '')
++    email = form.get('email', '')
++    original_picture_url = form.get('imageUrl', '')
+ 
+-    downloaded_url = _download_image(original_picture_url, app)
++    error = None
++    downloaded_url = ''
++    try:
++        downloaded_url = _download_image(original_picture_url, app)
++    except ValueError as exc:
++        error = str(exc)
+ 
+     return render_template(
+         'ssrf.html',
+         email=email,
+         name=name,
+         original_url=original_picture_url,
+-        profile_picture_url=downloaded_url
+-    )
++        profile_picture_url=downloaded_url,
++        error=error,
++    ), (400 if error else 200)
++
++
++def _is_public_http_url(url):
++    try:
++        parsed = urlsplit(url)
++        port = parsed.port
++    except ValueError:
++        return False
++
++    if parsed.scheme not in {'http', 'https'} or not parsed.hostname:
++        return False
++    if parsed.username is not None or parsed.password is not None:
++        return False
++    if port not in ALLOWED_URL_PORTS:
++        return False
++
++    try:
++        addresses = socket.getaddrinfo(
++            parsed.hostname,
++            port or (443 if parsed.scheme == 'https' else 80),
++            type=socket.SOCK_STREAM,
++        )
++    except (socket.gaierror, UnicodeError):
++        return False
++
++    if not addresses:
++        return False
++
++    for address_info in addresses:
++        try:
++            address = ipaddress.ip_address(address_info[4][0])
++        except ValueError:
++            return False
++        if not address.is_global:
++            return False
++    return True
++
++
++class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
++    def redirect_request(self, req, fp, code, msg, headers, newurl):
++        # REPOPILOT-FIX [SSRF-1] Re-validate every redirect target so an
++        # attacker cannot bounce from a public URL to an internal address.
++        if not _is_public_http_url(newurl):
++            raise urllib.error.URLError('Blocked redirect to a non-public or unsupported URL')
++        return super().redirect_request(req, fp, code, msg, headers, newurl)
+ 
+ 
+ def _download_image(url, app):
+     if not url:
+         return ''
+ 
+-    download_image_path = ''
++    # REPOPILOT-FIX [SSRF-1] Accept only http(s) URLs that resolve exclusively
++    # to public IP addresses, on standard web ports. This blocks file://,
++    # localhost, private networks, link-local metadata endpoints and userinfo
++    # URL tricks.
++    if not _is_public_http_url(url):
++        raise ValueError('Image URL must be a public http(s) URL')
+ 
+-    with urllib.request.urlopen(url) as f:
+-        download_image_path = f"{app.config['PUBLIC_UPLOAD_FOLDER']}/downloaded-image.png"
++    opener = urllib.request.build_opener(_SafeRedirectHandler)
++    request = urllib.request.Request(url, headers={'User-Agent': 'VulnFlaskDemo/1.0'})
++    try:
++        with opener.open(request, timeout=5) as response:
++            if not _is_public_http_url(response.geturl()):
++                raise ValueError('Image URL redirected to a non-public address')
++            if response.headers.get_content_type() not in ALLOWED_IMAGE_TYPES:
++                raise ValueError('URL did not return a supported raster image')
++            image_bytes = response.read(MAX_IMAGE_BYTES + 1)
++    except ValueError:
++        raise
++    except (urllib.error.URLError, OSError, TimeoutError) as exc:
++        raise ValueError('Could not download a safe image from that URL') from exc
+ 
+-        with open(download_image_path, 'wb') as file:
+-            file_content = f.read()
+-            file.write(file_content)
+-            file.close()
++    if len(image_bytes) > MAX_IMAGE_BYTES:
++        raise ValueError('Image is too large')
++    if not image_bytes:
++        raise ValueError('Image response was empty')
+ 
+-    public_url = f"{app.config['PUBLIC_UPLOADS_URL']}/downloaded-image.png"
++    os.makedirs(app.config['PUBLIC_UPLOAD_FOLDER'], exist_ok=True)
++    download_image_path = os.path.join(app.config['PUBLIC_UPLOAD_FOLDER'], 'downloaded-image.png')
++    with open(download_image_path, 'wb') as file:
++        file.write(image_bytes)
+ 
+-    return public_url
++    return f"{app.config['PUBLIC_UPLOADS_URL']}/downloaded-image.png"
+--- a/vulns/xssinjection/xss_reflected.py
++++ b/vulns/xssinjection/xss_reflected.py
+@@ -2,11 +2,14 @@
+ 
+ 
+ def xss_reflected_page(request, app):
+-    search = request.args.get('search')
++    search = request.args.get('search') or ''
+ 
++    # The query was already parameterized; the former f-string prefix was a
++    # placeholder-less f-string (Ruff F541) and a Bandit B608 false positive.
++    # REPOPILOT-FIX [LINT-3] Use a plain string and keep the bound parameter.
+     products = app.db_helper.execute_read(
+-        f"SELECT * FROM products WHERE name LIKE :search",
+-        { 'search': f'%{search}%' }
++        "SELECT * FROM products WHERE name LIKE :search",
++        {'search': f'%{search}%'}
+     )
+ 
+     products = list(
+--- a/vulns/xssinjection/xss_stored.py
++++ b/vulns/xssinjection/xss_stored.py
+@@ -9,7 +9,8 @@
+ 
+ 
+ def xss_stored_api(request, app):
+-    message = request.form['message']
+-    result = app.db_helper.execute_write('INSERT INTO messages (message) VALUES (:msg)', { 'msg': message })
++    message = request.form.get('message') or ''
++    # REPOPILOT-FIX [LINT-2] Drop the unused assignment flagged by Ruff F841.
++    app.db_helper.execute_write('INSERT INTO messages (message) VALUES (:msg)', {'msg': message})
+ 
+     return xss_stored_page(request, app)

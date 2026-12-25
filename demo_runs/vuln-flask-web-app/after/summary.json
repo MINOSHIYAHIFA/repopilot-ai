@@ -1,0 +1,23 @@
+{
+  "repo": "guiadeappsec/vuln-flask-web-app",
+  "mode": "llm_rag_static",
+  "provider": "offline",
+  "model": "rules-v1",
+  "comments": 0,
+  "static_findings": 0,
+  "severity": {},
+  "category": {},
+  "steps_used": 3,
+  "max_steps": 3,
+  "stopped_reason": "final",
+  "metrics": {
+    "latency_ms": 906.712,
+    "indexing_ms": 60.698,
+    "static_ms": 809.948,
+    "retrieval_ms": 8.874,
+    "llm_ms": 26.050000000000004,
+    "validation_ms": 0.049,
+    "retrieved_chunks": 0
+  },
+  "comments_detail": []
+}

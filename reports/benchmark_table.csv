@@ -1,0 +1,5 @@
+config,label,cases,tp,fp,fn,precision,recall,f1,false_positives_per_pr,mean_latency_ms,median_latency_ms,p95_latency_ms,mean_agent_steps,injected_recall,hand_labelled_recall
+static_only,Static only (Ruff + Bandit),16,7,0,9,1.0000,0.4375,0.6087,0.0000,925.43,923.89,970.19,0.000,0.6364,0.0000
+llm_only,LLM only,16,6,0,10,1.0000,0.3750,0.5455,0.0000,0.44,0.41,0.68,1.000,0.5455,0.0000
+llm_rag,LLM + RAG,16,9,0,7,1.0000,0.5625,0.7200,0.0000,34.68,35.21,39.12,1.125,0.8182,0.0000
+llm_rag_static,LLM + RAG + Static,16,11,0,5,1.0000,0.6875,0.8148,0.0000,980.34,995.01,1045.46,1.125,1.0000,0.0000

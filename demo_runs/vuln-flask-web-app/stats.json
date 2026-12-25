@@ -1,0 +1,137 @@
+{
+  "snapshot": {
+    "repo": "guiadeappsec/vuln-flask-web-app",
+    "url": "https://github.com/guiadeappsec/vuln-flask-web-app",
+    "default_branch": "main",
+    "head_sha": "b622a3257938a54e238b17558183a1c8287cd2c5",
+    "head_committed_at": "2022-04-29T13:48:46Z",
+    "license": "MIT"
+  },
+  "before": {
+    "repopilot_comments": 20,
+    "severity": {
+      "high": 12,
+      "medium": 5,
+      "low": 3
+    },
+    "raw_tools": {
+      "ruff_count": 9,
+      "ruff_by_rule": {
+        "B006": 1,
+        "F401": 3,
+        "F541": 3,
+        "F821": 1,
+        "F841": 1
+      },
+      "bandit_count": 12,
+      "bandit_by_rule": {
+        "B105": 2,
+        "B310": 1,
+        "B324": 2,
+        "B605": 2,
+        "B608": 5
+      }
+    }
+  },
+  "after": {
+    "repopilot_comments": 0,
+    "severity": {},
+    "raw_tools": {
+      "ruff_count": 0,
+      "ruff_by_rule": {},
+      "bandit_count": 0,
+      "bandit_by_rule": {}
+    }
+  },
+  "changed_files": [
+    "REPOPILOT_FIXES.md",
+    "api_keys.py",
+    "app.py",
+    "db_helper.py",
+    "middlewares.py",
+    "prod.py",
+    "requirements.txt",
+    "templates/base.html",
+    "templates/ssrf.html",
+    "templates/xss-reflected.html",
+    "templates/xss-stored.html",
+    "util.py",
+    "vulns/file_upload/file_upload.py",
+    "vulns/idor/idor.py",
+    "vulns/iframe_injection/iframe_injection.py",
+    "vulns/path_traversal/path_traversal.py",
+    "vulns/sql_injection/sql_injection_login.py",
+    "vulns/sql_injection/sql_injection_search.py",
+    "vulns/ssrf/ssrf.py",
+    "vulns/xssinjection/xss_reflected.py",
+    "vulns/xssinjection/xss_stored.py"
+  ],
+  "fix_tags": {
+    "AUTH-1": [
+      "middlewares.py"
+    ],
+    "BUG-1": [
+      "db_helper.py"
+    ],
+    "DEPS-1": [
+      "requirements.txt"
+    ],
+    "HASH-1": [
+      "db_helper.py",
+      "vulns/idor/idor.py",
+      "vulns/sql_injection/sql_injection_login.py"
+    ],
+    "IDOR-1": [
+      "vulns/idor/idor.py"
+    ],
+    "IFRAME-1": [
+      "vulns/iframe_injection/iframe_injection.py"
+    ],
+    "LINT-1": [
+      "vulns/iframe_injection/iframe_injection.py"
+    ],
+    "LINT-2": [
+      "vulns/xssinjection/xss_stored.py"
+    ],
+    "LINT-3": [
+      "vulns/xssinjection/xss_reflected.py"
+    ],
+    "PATH-1": [
+      "vulns/path_traversal/path_traversal.py"
+    ],
+    "SECRETS-1": [
+      "api_keys.py",
+      "templates/base.html"
+    ],
+    "SECRETS-2": [
+      "db_helper.py"
+    ],
+    "SESSION-1": [
+      "app.py"
+    ],
+    "SQLI-1": [
+      "vulns/sql_injection/sql_injection_login.py"
+    ],
+    "SQLI-2": [
+      "vulns/sql_injection/sql_injection_search.py"
+    ],
+    "SQLI-3": [
+      "vulns/idor/idor.py"
+    ],
+    "SSRF-1": [
+      "vulns/ssrf/ssrf.py"
+    ],
+    "UPLOAD-1": [
+      "vulns/file_upload/file_upload.py"
+    ],
+    "UPLOAD-2": [
+      "vulns/file_upload/file_upload.py"
+    ],
+    "XSS-1": [
+      "templates/xss-reflected.html"
+    ],
+    "XSS-2": [
+      "templates/xss-stored.html"
+    ]
+  }
+}

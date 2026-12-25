@@ -1,0 +1,4462 @@
+{
+  "review_id": null,
+  "repo_full_name": "guiadeappsec/vuln-flask-web-app",
+  "repository_url": "https://github.com/guiadeappsec/vuln-flask-web-app",
+  "pull_number": null,
+  "pull_title": "Snapshot review of guiadeappsec/vuln-flask-web-app",
+  "pull_url": "https://github.com/guiadeappsec/vuln-flask-web-app",
+  "mode": "llm_rag_static",
+  "provider": "offline",
+  "model": "rules-v1",
+  "diff": {
+    "files": [
+      {
+        "old_path": null,
+        "new_path": "_debug.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 10,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 10,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": "import sys"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": "search = sys.argv[1]"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": "replace = sys.argv[2]"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 5,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 6,
+                "content": "for line in sys.stdin:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 7,
+                "content": "    if search in line:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 8,
+                "content": "        print(line.replace(search, replace))"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 9,
+                "content": "    else:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 10,
+                "content": "        print(line)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "old_path": null,
+        "new_path": "api_keys.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 4,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 4,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": "# this file contain some samples of api keys."
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": "GOOGLE_RECAPTCHA_SITE_KEY = '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": "GOOGLE_RECAPTCHA_SECRET_KEY = '6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe'"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "old_path": null,
+        "new_path": "app.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 114,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 114,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": "from flask import Flask, render_template, request, redirect, url_for"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": "from vulns.sql_injection.sql_injection_login import sql_injection_login_page, sql_injection_login_api"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": "from vulns.sql_injection.sql_injection_search import sql_injection_search_page"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": "from vulns.file_upload.file_upload import file_upload_page, file_upload_api"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 5,
+                "content": "from vulns.xssinjection.xss_reflected import xss_reflected_page"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 6,
+                "content": "from vulns.xssinjection.xss_stored import xss_stored_page, xss_stored_api"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 7,
+                "content": "from vulns.ssrf.ssrf import ssrf_page, ssrf_api"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 8,
+                "content": "from vulns.path_traversal.path_traversal import path_traversal_page, path_traversal_image"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 9,
+                "content": "from vulns.idor.idor import idor_login_page, idor_login_api, idor_profile_page"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 10,
+                "content": "from vulns.iframe_injection.iframe_injection import iframe_injection_page"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 11,
+                "content": "from util import get_root_dir"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 12,
+                "content": "from db_helper import db_helper"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 13,
+                "content": "from db_models import db_models"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 14,
+                "content": "from middlewares import require_api_key"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 15,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 16,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 17,
+                "content": "app = Flask(__name__)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 18,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 19,
+                "content": "app.config['TEMP_UPLOAD_FOLDER'] = f\"{get_root_dir()}/temp/uploads\""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 20,
+                "content": "app.config['PUBLIC_UPLOAD_FOLDER'] = f\"{get_root_dir()}/static/uploads\""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 21,
+                "content": "app.config['PUBLIC_IMG_FOLDER'] = f\"{get_root_dir()}/static/img\""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 22,
+                "content": "app.config['STATIC_BASE_URL'] = '/static'"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 23,
+                "content": "app.config['PUBLIC_UPLOADS_URL'] = f\"{app.config['STATIC_BASE_URL']}/uploads\""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 24,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 25,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 26,
+                "content": "db_helper.initialize()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 27,
+                "content": "app.db_helper = db_helper"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 28,
+                "content": "app.db_models = db_models"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 29,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 30,
+                "content": "@app.before_request"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 31,
+                "content": "@require_api_key"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 32,
+                "content": "def before_request():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 33,
+                "content": "    pass"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 34,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 35,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 36,
+                "content": "@app.route(\"/\")"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 37,
+                "content": "def home():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 38,
+                "content": "    return render_template('home.html')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 39,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 40,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 41,
+                "content": "@app.route('/reset-database', methods=['POST'])"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 42,
+                "content": "def reset_database():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 43,
+                "content": "    db_helper.reset_database()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 44,
+                "content": "    return redirect(url_for('home', reset_db=1))"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 45,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 46,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 47,
+                "content": "@app.route('/sql-injection/login', methods=['GET', 'POST'])"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 48,
+                "content": "def sql_injection_login():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 49,
+                "content": "    if request.method == 'GET':"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 50,
+                "content": "        return sql_injection_login_page(request, app)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 51,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 52,
+                "content": "    return sql_injection_login_api(request, app)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 53,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 54,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 55,
+                "content": "@app.route('/sql-injection/search', methods=['GET'])"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 56,
+                "content": "def sql_injection_search():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 57,
+                "content": "    return sql_injection_search_page(request, app)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 58,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 59,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 60,
+                "content": "@app.route('/file-upload', methods=['GET', 'POST'])"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 61,
+                "content": "def file_upload():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 62,
+                "content": "    if request.method == 'POST':"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 63,
+                "content": "        return file_upload_api(request, app)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 64,
+                "content": "    "
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 65,
+                "content": "    return file_upload_page()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 66,
+                "content": "    "
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 67,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 68,
+                "content": "@app.route('/xss/reflected', methods=['GET'])"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 69,
+                "content": "def xss_reflected():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 70,
+                "content": "    return xss_reflected_page(request, app)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 71,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 72,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 73,
+                "content": "@app.route('/xss/stored', methods=['GET', 'POST'])"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 74,
+                "content": "def xss_stored():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 75,
+                "content": "    if request.method == 'GET':"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 76,
+                "content": "        return xss_stored_page(request, app)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 77,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 78,
+                "content": "    return xss_stored_api(request, app)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 79,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 80,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 81,
+                "content": "@app.route('/ssrf', methods=['GET', 'POST'])"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 82,
+                "content": "def ssrf():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 83,
+                "content": "    if request.method == 'GET':"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 84,
+                "content": "        return ssrf_page(request, app)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 85,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 86,
+                "content": "    return ssrf_api(request, app)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 87,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 88,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 89,
+                "content": "@app.route('/path-traversal', methods=['GET'])"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 90,
+                "content": "def path_traversal():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 91,
+                "content": "    return path_traversal_page(request, app)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 92,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 93,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 94,
+                "content": "@app.route('/path-traversal-img', methods=['GET'])"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 95,
+                "content": "def path_traversal_img():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 96,
+                "content": "    return path_traversal_image(request, app)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 97,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 98,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 99,
+                "content": "@app.route('/idor/login', methods=['GET', 'POST'])"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 100,
+                "content": "def idor_login():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 101,
+                "content": "    if request.method == 'GET':"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 102,
+                "content": "        return idor_login_page(request, app)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 103,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 104,
+                "content": "    return idor_login_api(request, app)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 105,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 106,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 107,
+                "content": "@app.route('/idor/profile', methods=['GET'])"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 108,
+                "content": "def idor_profile():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 109,
+                "content": "    return idor_profile_page(request, app)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 110,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 111,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 112,
+                "content": "@app.route('/iframe-injection', methods=['GET'])"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 113,
+                "content": "def iframe_injection():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 114,
+                "content": "    return iframe_injection_page(request, app)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "old_path": null,
+        "new_path": "db_helper.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 96,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 96,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": "import sqlite3"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": "import os"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": "from util import get_root_dir"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 5,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 6,
+                "content": "class DbHelper:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 7,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 8,
+                "content": "    def __init__(self) -> None:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 9,
+                "content": "        self.DB_FILE_PATH = f'{get_root_dir()}/temp/database.db'"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 10,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 11,
+                "content": "        self.host = '10.0.0.99'"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 12,
+                "content": "        self.port = 3306"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 13,
+                "content": "        self.user = 'MyDbUser'"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 14,
+                "content": "        self.password = 'M1DbPassword'"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 15,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 16,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 17,
+                "content": "    def initialize(self):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 18,
+                "content": "        db_exists = os.path.exists(self.DB_FILE_PATH)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 19,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 20,
+                "content": "        if db_exists:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 21,
+                "content": "            return"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 22,
+                "content": "        "
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 23,
+                "content": "        self._create_database()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 24,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 25,
+                "content": "    "
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 26,
+                "content": "    def execute_read(self, sql, params={}):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 27,
+                "content": "        con = None"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 28,
+                "content": "        try:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 29,
+                "content": "            con = self._get_db_connection()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 30,
+                "content": "            cur = con.cursor()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 31,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 32,
+                "content": "            # cur.execute(\"select * from lang where first_appeared=:year\", {\"year\": 1972})"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 33,
+                "content": "            cur.execute(sql, params)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 34,
+                "content": "            result = cur.fetchall()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 35,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 36,
+                "content": "            return result"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 37,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 38,
+                "content": "        finally:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 39,
+                "content": "            if con is not None:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 40,
+                "content": "                con.close()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 41,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 42,
+                "content": "    def execute_write(self, sql, params):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 43,
+                "content": "        con = None"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 44,
+                "content": "        try:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 45,
+                "content": "            con = self._get_db_connection()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 46,
+                "content": "            cur = con.cursor()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 47,
+                "content": "            result = cur.execute(sql, params)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 48,
+                "content": "            con.commit()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 49,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 50,
+                "content": "            return result"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 51,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 52,
+                "content": "        except Exception as err:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 53,
+                "content": "            if con is not None:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 54,
+                "content": "                con.rollback()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 55,
+                "content": "            "
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 56,
+                "content": "            raise err"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 57,
+                "content": "        finally:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 58,
+                "content": "            if con is not None:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 59,
+                "content": "                con.close()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 60,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 61,
+                "content": "    "
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 62,
+                "content": "    def reset_database(self):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 63,
+                "content": "        os.remove(self.DB_FILE_PATH)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 64,
+                "content": "        self.initialize()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 65,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 66,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 67,
+                "content": "    def _create_database(self):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 68,
+                "content": "        con = None"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 69,
+                "content": "        try:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 70,
+                "content": "            con = self._get_db_connection()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 71,
+                "content": "            cur = con.cursor()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 72,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 73,
+                "content": "            cur.execute('CREATE TABLE users (id integer, username text, password text, is_admin integer)')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 74,
+                "content": "            cur.execute('INSERT INTO users VALUES (1, \"admin\", \"e64b78fc3bc91bcbc7dc232ba8ec59e0\", 1)') # password: Admin123"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 75,
+                "content": "            cur.execute('INSERT INTO users VALUES (2, \"robso\", \"b3c634c91e1711c794704a031918a34b\", 0)') # password: robso1980"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 76,
+                "content": "            "
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 77,
+                "content": "            cur.execute('CREATE TABLE messages (message text)')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 78,
+                "content": "            cur.execute('INSERT INTO messages (message) VALUES (\"This is vulnerable to stored xss\")')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 79,
+                "content": "            "
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 80,
+                "content": "            cur.execute('CREATE TABLE products (id integer, name text, value real)')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 81,
+                "content": "            cur.execute('INSERT INTO products VALUES (1, \"Uno\", 9.99)')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 82,
+                "content": "            cur.execute('INSERT INTO products VALUES (2, \"Sword\", 749.50)')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 83,
+                "content": "            "
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 84,
+                "content": "            con.commit()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 85,
+                "content": "            con.close()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 86,
+                "content": "        finally:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 87,
+                "content": "            if con is not None:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 88,
+                "content": "                con.close()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 89,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 90,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 91,
+                "content": "    def _get_db_connection(self):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 92,
+                "content": "        return sqlite3.connect(self.DB_FILE_PATH)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 93,
+                "content": "        # return sqlite3.connect(':memory:')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 94,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 95,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 96,
+                "content": "db_helper = DbHelper()"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "old_path": null,
+        "new_path": "db_models.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 14,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 14,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": "class UserDbModel:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": "    def __init__(self, db_result):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": "        self.id = db_result[0]"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": "        self.username = db_result[1]"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 5,
+                "content": "        self.password = db_result[2]"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 6,
+                "content": "        self.is_admin = db_result[3] == 1"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 7,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 8,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 9,
+                "content": "class DbModels:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 10,
+                "content": "    def __init__(self):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 11,
+                "content": "        self.UserDbModel = UserDbModel"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 12,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 13,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 14,
+                "content": "db_models = DbModels()"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "old_path": null,
+        "new_path": "middlewares.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 17,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 17,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": "import os"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": "from functools import wraps"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": "from flask import request, redirect, url_for, render_template_string"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 5,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 6,
+                "content": "API_KEY = os.environ.get('VULN_FLASK_APP_API_KEY')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 7,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 8,
+                "content": "# Decorator to check if user is logged in"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 9,
+                "content": "def require_api_key(f):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 10,
+                "content": "    @wraps(f)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 11,
+                "content": "    def wrap(*args, **kwargs):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 12,
+                "content": "        api_key = request.cookies.get('api_key')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 13,
+                "content": "        if API_KEY is None or api_key == API_KEY:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 14,
+                "content": "            return f(*args, **kwargs)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 15,
+                "content": "        else:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 16,
+                "content": "            return render_template_string('no api key found'), 401"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 17,
+                "content": "    return wrap"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "old_path": null,
+        "new_path": "prod.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 5,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 5,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": "from waitress import serve"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": "from app import app"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 5,
+                "content": "serve(app, listen='*:5000')"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "old_path": null,
+        "new_path": "util.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 12,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 12,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": "import os"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": "from flask import url_for"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 5,
+                "content": "def get_root_dir():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 6,
+                "content": "    return os.getcwd()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 7,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 8,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 9,
+                "content": "def get_uploads_folder_url():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 10,
+                "content": "    return url_for('static', filename='uploads')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 11,
+                "content": "    "
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 12,
+                "content": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "old_path": null,
+        "new_path": "vulns/file_upload/file_upload.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 53,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 53,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": "import os"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": "from flask import render_template"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": "from pathlib import Path"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": "from util import get_uploads_folder_url"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 5,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 6,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 7,
+                "content": "ALLOWED_EXTENSIONS = ['.png', '.jpeg', '.jpg']"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 8,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 9,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 10,
+                "content": "def file_upload_page():"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 11,
+                "content": "    return render_template('file_upload.html', file_url=None)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 12,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 13,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 14,
+                "content": "def file_upload_api(request, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 15,
+                "content": "    file = request.files['file']"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 16,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 17,
+                "content": "    if not _validate_file(file.filename):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 18,
+                "content": "        return {"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 19,
+                "content": "            'message': 'Invalid file extension',"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 20,
+                "content": "            'allowed_ext': ALLOWED_EXTENSIONS,"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 21,
+                "content": "            'filename': file.filename"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 22,
+                "content": "        }, 422"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 23,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 24,
+                "content": "    saved_file_result = _save_temp_file(file, app)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 25,
+                "content": "    saved_file_path = saved_file_result['saved_path']"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 26,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 27,
+                "content": "    file_name = Path(saved_file_path).name"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 28,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 29,
+                "content": "    public_upload_file_path = os.path.join(app.config['PUBLIC_UPLOAD_FOLDER'], file_name)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 30,
+                "content": "    "
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 31,
+                "content": "    os.system(f'mv {saved_file_path} {public_upload_file_path}')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 32,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 33,
+                "content": "    return render_template('file_upload.html', file_url=f'{get_uploads_folder_url()}/{file_name}')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 34,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 35,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 36,
+                "content": "def _validate_file(filename):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 37,
+                "content": "    extension = os.path.splitext(filename)[1]"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 38,
+                "content": "    return extension in ALLOWED_EXTENSIONS"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 39,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 40,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 41,
+                "content": "def _save_temp_file(file, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 42,
+                "content": "    original_file_name = file.filename"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 43,
+                "content": "    temp_upload_file_path = os.path.join(app.config['TEMP_UPLOAD_FOLDER'], original_file_name)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 44,
+                "content": "    file.save(temp_upload_file_path)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 45,
+                "content": "    "
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 46,
+                "content": "    resized_image_path = f'{temp_upload_file_path}.min.png'"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 47,
+                "content": "    # https://imagemagick.org/script/convert.php"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 48,
+                "content": "    command = f'convert \"{temp_upload_file_path}\" -resize 50% \"{resized_image_path}\"'"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 49,
+                "content": "    os.system(command)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 50,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 51,
+                "content": "    return {"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 52,
+                "content": "        'saved_path': resized_image_path"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 53,
+                "content": "    }"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "old_path": null,
+        "new_path": "vulns/idor/idor.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 63,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 63,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": "import hashlib"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": "from flask import render_template, make_response, redirect, url_for"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 5,
+                "content": "def idor_login_page(request, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 6,
+                "content": "    return render_template('idor/idor_login.html')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 7,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 8,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 9,
+                "content": "def idor_login_api(request, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 10,
+                "content": "    form = request.form"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 11,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 12,
+                "content": "    username = form.get('username')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 13,
+                "content": "    password = form.get('password')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 14,
+                "content": "    password = hashlib.md5(password.encode('utf-8')).hexdigest()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 15,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 16,
+                "content": "    db_result = app.db_helper.execute_read("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 17,
+                "content": "        f\"SELECT * FROM users WHERE username=:username AND password=:password\","
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 18,
+                "content": "        { 'username': username, 'password': password }"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 19,
+                "content": "    )"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 20,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 21,
+                "content": "    if len(db_result) == 0:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 22,
+                "content": "        return render_template('idor/idor_login.html', error=True)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 23,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 24,
+                "content": "    user = list("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 25,
+                "content": "        map("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 26,
+                "content": "            lambda u: app.db_models.UserDbModel(u), "
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 27,
+                "content": "            db_result"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 28,
+                "content": "        )"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 29,
+                "content": "    )[0]"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 30,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 31,
+                "content": "    resp = make_response(redirect(url_for('idor_profile')))"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 32,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 33,
+                "content": "    resp.set_cookie('user_id', str(user.id))"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 34,
+                "content": "    resp.set_cookie('session_token', str(user.password))"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 35,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 36,
+                "content": "    return resp"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 37,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 38,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 39,
+                "content": "def idor_profile_page(request, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 40,
+                "content": "    if request.cookies.get('session_token') != user.password:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 41,
+                "content": "        return redirect(url_for('idor_login'))"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 42,
+                "content": "    "
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 43,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 44,
+                "content": "    user_id = request.cookies.get('user_id')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 45,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 46,
+                "content": "    db_result = app.db_helper.execute_read("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 47,
+                "content": "        f\"SELECT * FROM users WHERE id=:user_id\","
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 48,
+                "content": "        { 'user_id': user_id }"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 49,
+                "content": "    )"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 50,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 51,
+                "content": "    if len(db_result) == 0:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 52,
+                "content": "        return render_template('idor/idor_profile.html', user=None), 404"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 53,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 54,
+                "content": "    user = list("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 55,
+                "content": "        map("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 56,
+                "content": "            lambda u: app.db_models.UserDbModel(u),"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 57,
+                "content": "            db_result"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 58,
+                "content": "        )"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 59,
+                "content": "    )[0]"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 60,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 61,
+                "content": "    return render_template('idor/idor_profile.html', user=user)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 62,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 63,
+                "content": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "old_path": null,
+        "new_path": "vulns/iframe_injection/iframe_injection.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 6,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 6,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": "from flask import render_template, send_file"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": "def iframe_injection_page(request, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 5,
+                "content": "    iframe_url = request.args.get('page')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 6,
+                "content": "    return render_template(\"iframe_injection.html\", iframe_url=iframe_url)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "old_path": null,
+        "new_path": "vulns/path_traversal/path_traversal.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 14,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 14,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": "from flask import render_template, send_file"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 5,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 6,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 7,
+                "content": "def path_traversal_page(request, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 8,
+                "content": "    return render_template(\"path-traversal.html\")"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 9,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 10,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 11,
+                "content": "def path_traversal_image(request, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 12,
+                "content": "    image_path = f\"{app.config['PUBLIC_IMG_FOLDER']}/{request.args.get('img')}\""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 13,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 14,
+                "content": "    return send_file(image_path)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "old_path": null,
+        "new_path": "vulns/sql_injection/sql_injection_login.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 44,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 44,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": "from flask import render_template"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": "import hashlib"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 5,
+                "content": "def sql_injection_login_page(request, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 6,
+                "content": "    return render_template("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 7,
+                "content": "        'sql_injection/login.html',"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 8,
+                "content": "        sql='',"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 9,
+                "content": "        logged=None"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 10,
+                "content": "    )"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 11,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 12,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 13,
+                "content": "def sql_injection_login_api(request, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 14,
+                "content": "    form = request.form"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 15,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 16,
+                "content": "    username = form.get('username')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 17,
+                "content": "    password = form.get('password')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 18,
+                "content": "    password_hash = _hash_password(password)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 19,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 20,
+                "content": "    sql = f\"SELECT * FROM users WHERE username='{username}' AND password='{password_hash}'\""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 21,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 22,
+                "content": "    db_result = app.db_helper.execute_read(sql)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 23,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 24,
+                "content": "    user = list("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 25,
+                "content": "        map("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 26,
+                "content": "            lambda u: {"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 27,
+                "content": "                'id': u[0],"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 28,
+                "content": "                'username': u[1],"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 29,
+                "content": "                'password': u[2]"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 30,
+                "content": "            }, "
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 31,
+                "content": "            db_result"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 32,
+                "content": "        )"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 33,
+                "content": "    )[0] if len(db_result) > 0 else None"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 34,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 35,
+                "content": "    return render_template("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 36,
+                "content": "        'sql_injection/login.html',"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 37,
+                "content": "        sql=sql,"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 38,
+                "content": "        logged=user is not None"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 39,
+                "content": "    )"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 40,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 41,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 42,
+                "content": "def _hash_password(password):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 43,
+                "content": "    md5_pass = hashlib.md5(password.encode('utf-8')).hexdigest()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 44,
+                "content": "    return md5_pass"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "old_path": null,
+        "new_path": "vulns/sql_injection/sql_injection_search.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 26,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 26,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": "from flask import render_template"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": "def sql_injection_search_page(request, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 5,
+                "content": "    search = request.args.get('q')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 6,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 7,
+                "content": "    sql = f\"SELECT * FROM products WHERE name LIKE '%{search}%'\""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 8,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 9,
+                "content": "    db_result = app.db_helper.execute_read(sql)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 10,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 11,
+                "content": "    products = list("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 12,
+                "content": "        map("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 13,
+                "content": "            lambda p: {"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 14,
+                "content": "                'id': p[0],"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 15,
+                "content": "                'name': p[1],"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 16,
+                "content": "                'price': p[2]"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 17,
+                "content": "            },"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 18,
+                "content": "            db_result"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 19,
+                "content": "        )"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 20,
+                "content": "    )"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 21,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 22,
+                "content": "    return render_template("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 23,
+                "content": "        'sql_injection/search.html',"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 24,
+                "content": "        sql=sql,"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 25,
+                "content": "        products=products"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 26,
+                "content": "    )"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "old_path": null,
+        "new_path": "vulns/ssrf/ssrf.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 45,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 45,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": "import urllib.request"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": "from flask import render_template"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 5,
+                "content": "def ssrf_page(request, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 6,
+                "content": "    return render_template("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 7,
+                "content": "        'ssrf.html'"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 8,
+                "content": "    )"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 9,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 10,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 11,
+                "content": "def ssrf_api(request, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 12,
+                "content": "    form = request.form"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 13,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 14,
+                "content": "    name = form['name']"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 15,
+                "content": "    email = form['email']"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 16,
+                "content": "    original_picture_url = form['imageUrl']"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 17,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 18,
+                "content": "    downloaded_url = _download_image(original_picture_url, app)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 19,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 20,
+                "content": "    return render_template("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 21,
+                "content": "        'ssrf.html',"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 22,
+                "content": "        email=email,"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 23,
+                "content": "        name=name,"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 24,
+                "content": "        original_url=original_picture_url,"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 25,
+                "content": "        profile_picture_url=downloaded_url"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 26,
+                "content": "    )"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 27,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 28,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 29,
+                "content": "def _download_image(url, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 30,
+                "content": "    if not url:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 31,
+                "content": "        return ''"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 32,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 33,
+                "content": "    download_image_path = ''"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 34,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 35,
+                "content": "    with urllib.request.urlopen(url) as f:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 36,
+                "content": "        download_image_path = f\"{app.config['PUBLIC_UPLOAD_FOLDER']}/downloaded-image.png\""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 37,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 38,
+                "content": "        with open(download_image_path, 'wb') as file:"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 39,
+                "content": "            file_content = f.read()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 40,
+                "content": "            file.write(file_content)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 41,
+                "content": "            file.close()"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 42,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 43,
+                "content": "    public_url = f\"{app.config['PUBLIC_UPLOADS_URL']}/downloaded-image.png\""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 44,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 45,
+                "content": "    return public_url"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "old_path": null,
+        "new_path": "vulns/xssinjection/xss_reflected.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 26,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 26,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": "from flask import render_template"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": "def xss_reflected_page(request, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 5,
+                "content": "    search = request.args.get('search')"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 6,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 7,
+                "content": "    products = app.db_helper.execute_read("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 8,
+                "content": "        f\"SELECT * FROM products WHERE name LIKE :search\","
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 9,
+                "content": "        { 'search': f'%{search}%' }"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 10,
+                "content": "    )"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 11,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 12,
+                "content": "    products = list("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 13,
+                "content": "        map("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 14,
+                "content": "            lambda p: {"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 15,
+                "content": "                'id': p[0],"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 16,
+                "content": "                'name': p[1],"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 17,
+                "content": "                'price': p[2]"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 18,
+                "content": "            },"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 19,
+                "content": "            products"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 20,
+                "content": "        )"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 21,
+                "content": "    )"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 22,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 23,
+                "content": "    return render_template("
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 24,
+                "content": "        'xss-reflected.html',"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 25,
+                "content": "        products=products"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 26,
+                "content": "    )"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "old_path": null,
+        "new_path": "vulns/xssinjection/xss_stored.py",
+        "status": "added",
+        "is_python": true,
+        "additions": 15,
+        "deletions": 0,
+        "hunks": [
+          {
+            "old_start": 0,
+            "old_lines": 0,
+            "new_start": 1,
+            "new_lines": 15,
+            "section": "",
+            "lines": [
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 1,
+                "content": "from flask import render_template"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 2,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 3,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 4,
+                "content": "def xss_stored_page(request, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 5,
+                "content": "    messages = app.db_helper.execute_read('SELECT * FROM messages', {})"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 6,
+                "content": "    messages = list(map(lambda it: it[0], messages))"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 7,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 8,
+                "content": "    return render_template('xss-stored.html', messages=messages)"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 9,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 10,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 11,
+                "content": "def xss_stored_api(request, app):"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 12,
+                "content": "    message = request.form['message']"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 13,
+                "content": "    result = app.db_helper.execute_write('INSERT INTO messages (message) VALUES (:msg)', { 'msg': message })"
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 14,
+                "content": ""
+              },
+              {
+                "kind": "added",
+                "old_line": null,
+                "new_line": 15,
+                "content": "    return xss_stored_page(request, app)"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "comments": [
+    {
+      "file_path": "api_keys.py",
+      "line": 4,
+      "end_line": 4,
+      "severity": "high",
+      "category": "security",
+      "title": "B105: Possible hardcoded password: '[REDACTED]'",
+      "body": "`bandit` reported **B105** on `api_keys.py:4`: Possible hardcoded password: '[REDACTED]'",
+      "suggestion": "Replace the unsafe construct with a safer standard-library alternative and validate all inputs.",
+      "evidence": [
+        "bandit B105 at api_keys.py:4: Possible hardcoded password: '[REDACTED]'",
+        "api_keys.py:4 assigns a string literal to GOOGLE_RECAPTCHA_SECRET_KEY"
+      ],
+      "confidence": 0.88,
+      "id": "22688b2caa648141",
+      "source": "static",
+      "rule_id": "B105"
+    },
+    {
+      "file_path": "db_helper.py",
+      "line": 14,
+      "end_line": 14,
+      "severity": "high",
+      "category": "security",
+      "title": "B105: Possible hardcoded password: '[REDACTED]'",
+      "body": "`bandit` reported **B105** on `db_helper.py:14`: Possible hardcoded password: '[REDACTED]'",
+      "suggestion": "Replace the unsafe construct with a safer standard-library alternative and validate all inputs.",
+      "evidence": [
+        "bandit B105 at db_helper.py:14: Possible hardcoded password: '[REDACTED]'"
+      ],
+      "confidence": 0.82,
+      "id": "2897c3d81d45d9fe",
+      "source": "static",
+      "rule_id": "B105"
+    },
+    {
+      "file_path": "db_helper.py",
+      "line": 26,
+      "end_line": 26,
+      "severity": "medium",
+      "category": "bug",
+      "title": "B006: Do not use mutable data structures for parameter defaults",
+      "body": "`ruff` reported **B006** on `db_helper.py:26`: Do not use mutable data structures for parameter defaults",
+      "suggestion": "Use `None` as the default and create a new container inside the function.",
+      "evidence": [
+        "ruff B006 at db_helper.py:26: Do not use mutable data structures for parameter defaults",
+        "db_helper.py:26 declares a mutable default value"
+      ],
+      "confidence": 0.9,
+      "id": "a5113b422be8cb4b",
+      "source": "static",
+      "rule_id": "B006"
+    },
+    {
+      "file_path": "middlewares.py",
+      "line": 3,
+      "end_line": 3,
+      "severity": "low",
+      "category": "maintainability",
+      "title": "F401: `flask.redirect` imported but unused",
+      "body": "`ruff` reported **F401** on `middlewares.py:3`: `flask.redirect` imported but unused",
+      "suggestion": "",
+      "evidence": [
+        "ruff F401 at middlewares.py:3: `flask.redirect` imported but unused"
+      ],
+      "confidence": 0.86,
+      "id": "502db6f425ad9539",
+      "source": "static",
+      "rule_id": "F401"
+    },
+    {
+      "file_path": "vulns/file_upload/file_upload.py",
+      "line": 31,
+      "end_line": 31,
+      "severity": "high",
+      "category": "security",
+      "title": "B605: Starting a process with a shell, possible injection detected, security issue.",
+      "body": "`bandit` reported **B605** on `vulns/file_upload/file_upload.py:31`: Starting a process with a shell, possible injection detected, security issue.",
+      "suggestion": "Replace the unsafe construct with a safer standard-library alternative and validate all inputs.",
+      "evidence": [
+        "bandit B605 at vulns/file_upload/file_upload.py:31: Starting a process with a shell, possible injection detected, security issue.",
+        "vulns/file_upload/file_upload.py:31 calls os.system()"
+      ],
+      "confidence": 0.92,
+      "id": "9bd613bfc919dd41",
+      "source": "static",
+      "rule_id": "B605"
+    },
+    {
+      "file_path": "vulns/file_upload/file_upload.py",
+      "line": 49,
+      "end_line": 49,
+      "severity": "high",
+      "category": "security",
+      "title": "B605: Starting a process with a shell, possible injection detected, security issue.",
+      "body": "`bandit` reported **B605** on `vulns/file_upload/file_upload.py:49`: Starting a process with a shell, possible injection detected, security issue.",
+      "suggestion": "Replace the unsafe construct with a safer standard-library alternative and validate all inputs.",
+      "evidence": [
+        "bandit B605 at vulns/file_upload/file_upload.py:49: Starting a process with a shell, possible injection detected, security issue.",
+        "vulns/file_upload/file_upload.py:49 calls os.system()"
+      ],
+      "confidence": 0.92,
+      "id": "4b4a5a15d269cffb",
+      "source": "static",
+      "rule_id": "B605"
+    },
+    {
+      "file_path": "vulns/idor/idor.py",
+      "line": 14,
+      "end_line": 14,
+      "severity": "high",
+      "category": "security",
+      "title": "B324: Use of weak MD5 hash for security. Consider usedforsecurity=False",
+      "body": "`bandit` reported **B324** on `vulns/idor/idor.py:14`: Use of weak MD5 hash for security. Consider usedforsecurity=False",
+      "suggestion": "Replace the unsafe construct with a safer standard-library alternative and validate all inputs.",
+      "evidence": [
+        "bandit B324 at vulns/idor/idor.py:14: Use of weak MD5 hash for security. Consider usedforsecurity=False"
+      ],
+      "confidence": 0.92,
+      "id": "65be02917c6b66ae",
+      "source": "static",
+      "rule_id": "B324"
+    },
+    {
+      "file_path": "vulns/idor/idor.py",
+      "line": 17,
+      "end_line": 17,
+      "severity": "high",
+      "category": "security",
+      "title": "B608: Possible SQL injection vector through string-based query construction.",
+      "body": "`bandit` reported **B608** on `vulns/idor/idor.py:17`: Possible SQL injection vector through string-based query construction.",
+      "suggestion": "Replace the unsafe construct with a safer standard-library alternative and validate all inputs.",
+      "evidence": [
+        "bandit B608 at vulns/idor/idor.py:17: Possible SQL injection vector through string-based query construction."
+      ],
+      "confidence": 0.82,
+      "id": "4f9943c8a6a2a868",
+      "source": "static",
+      "rule_id": "B608"
+    },
+    {
+      "file_path": "vulns/idor/idor.py",
+      "line": 17,
+      "end_line": 17,
+      "severity": "medium",
+      "category": "bug",
+      "title": "F541: f-string without any placeholders",
+      "body": "`ruff` reported **F541** on `vulns/idor/idor.py:17`: f-string without any placeholders",
+      "suggestion": "",
+      "evidence": [
+        "ruff F541 at vulns/idor/idor.py:17: f-string without any placeholders"
+      ],
+      "confidence": 0.86,
+      "id": "2d40864d24a80c58",
+      "source": "static",
+      "rule_id": "F541"
+    },
+    {
+      "file_path": "vulns/idor/idor.py",
+      "line": 40,
+      "end_line": 40,
+      "severity": "high",
+      "category": "bug",
+      "title": "F821: Undefined name `user`",
+      "body": "`ruff` reported **F821** on `vulns/idor/idor.py:40`: Undefined name `user`",
+      "suggestion": "Import or define the missing name, or remove the stale reference.",
+      "evidence": [
+        "ruff F821 at vulns/idor/idor.py:40: Undefined name `user`"
+      ],
+      "confidence": 0.96,
+      "id": "e209fc02cdbd43ef",
+      "source": "static",
+      "rule_id": "F821"
+    },
+    {
+      "file_path": "vulns/idor/idor.py",
+      "line": 47,
+      "end_line": 47,
+      "severity": "high",
+      "category": "security",
+      "title": "B608: Possible SQL injection vector through string-based query construction.",
+      "body": "`bandit` reported **B608** on `vulns/idor/idor.py:47`: Possible SQL injection vector through string-based query construction.",
+      "suggestion": "Replace the unsafe construct with a safer standard-library alternative and validate all inputs.",
+      "evidence": [
+        "bandit B608 at vulns/idor/idor.py:47: Possible SQL injection vector through string-based query construction."
+      ],
+      "confidence": 0.82,
+      "id": "0b08b157fd143d16",
+      "source": "static",
+      "rule_id": "B608"
+    },
+    {
+      "file_path": "vulns/idor/idor.py",
+      "line": 47,
+      "end_line": 47,
+      "severity": "medium",
+      "category": "bug",
+      "title": "F541: f-string without any placeholders",
+      "body": "`ruff` reported **F541** on `vulns/idor/idor.py:47`: f-string without any placeholders",
+      "suggestion": "",
+      "evidence": [
+        "ruff F541 at vulns/idor/idor.py:47: f-string without any placeholders"
+      ],
+      "confidence": 0.86,
+      "id": "144db569228e4b2c",
+      "source": "static",
+      "rule_id": "F541"
+    },
+    {
+      "file_path": "vulns/iframe_injection/iframe_injection.py",
+      "line": 1,
+      "end_line": 1,
+      "severity": "low",
+      "category": "maintainability",
+      "title": "F401: `flask.send_file` imported but unused",
+      "body": "`ruff` reported **F401** on `vulns/iframe_injection/iframe_injection.py:1`: `flask.send_file` imported but unused",
+      "suggestion": "",
+      "evidence": [
+        "ruff F401 at vulns/iframe_injection/iframe_injection.py:1: `flask.send_file` imported but unused"
+      ],
+      "confidence": 0.86,
+      "id": "0b741a266b37fdaf",
+      "source": "static",
+      "rule_id": "F401"
+    },
+    {
+      "file_path": "vulns/sql_injection/sql_injection_login.py",
+      "line": 20,
+      "end_line": 20,
+      "severity": "high",
+      "category": "security",
+      "title": "B608: Possible SQL injection vector through string-based query construction.",
+      "body": "`bandit` reported **B608** on `vulns/sql_injection/sql_injection_login.py:20`: Possible SQL injection vector through string-based query construction.",
+      "suggestion": "Replace the unsafe construct with a safer standard-library alternative and validate all inputs.",
+      "evidence": [
+        "bandit B608 at vulns/sql_injection/sql_injection_login.py:20: Possible SQL injection vector through string-based query construction.",
+        "vulns/sql_injection/sql_injection_login.py:20 interpolates values into a SQL statement"
+      ],
+      "confidence": 0.88,
+      "id": "4d5f268be657de9d",
+      "source": "static",
+      "rule_id": "B608"
+    },
+    {
+      "file_path": "vulns/sql_injection/sql_injection_login.py",
+      "line": 43,
+      "end_line": 43,
+      "severity": "high",
+      "category": "security",
+      "title": "B324: Use of weak MD5 hash for security. Consider usedforsecurity=False",
+      "body": "`bandit` reported **B324** on `vulns/sql_injection/sql_injection_login.py:43`: Use of weak MD5 hash for security. Consider usedforsecurity=False",
+      "suggestion": "Replace the unsafe construct with a safer standard-library alternative and validate all inputs.",
+      "evidence": [
+        "bandit B324 at vulns/sql_injection/sql_injection_login.py:43: Use of weak MD5 hash for security. Consider usedforsecurity=False"
+      ],
+      "confidence": 0.92,
+      "id": "763b995ceee33737",
+      "source": "static",
+      "rule_id": "B324"
+    },
+    {
+      "file_path": "vulns/sql_injection/sql_injection_search.py",
+      "line": 7,
+      "end_line": 7,
+      "severity": "high",
+      "category": "security",
+      "title": "B608: Possible SQL injection vector through string-based query construction.",
+      "body": "`bandit` reported **B608** on `vulns/sql_injection/sql_injection_search.py:7`: Possible SQL injection vector through string-based query construction.",
+      "suggestion": "Replace the unsafe construct with a safer standard-library alternative and validate all inputs.",
+      "evidence": [
+        "bandit B608 at vulns/sql_injection/sql_injection_search.py:7: Possible SQL injection vector through string-based query construction.",
+        "vulns/sql_injection/sql_injection_search.py:7 interpolates values into a SQL statement"
+      ],
+      "confidence": 0.88,
+      "id": "f0633910865828e2",
+      "source": "static",
+      "rule_id": "B608"
+    },
+    {
+      "file_path": "vulns/ssrf/ssrf.py",
+      "line": 35,
+      "end_line": 35,
+      "severity": "medium",
+      "category": "security",
+      "title": "B310: Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+      "body": "`bandit` reported **B310** on `vulns/ssrf/ssrf.py:35`: Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+      "suggestion": "Replace the unsafe construct with a safer standard-library alternative and validate all inputs.",
+      "evidence": [
+        "bandit B310 at vulns/ssrf/ssrf.py:35: Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected."
+      ],
+      "confidence": 0.92,
+      "id": "4364cbce0168b062",
+      "source": "static",
+      "rule_id": "B310"
+    },
+    {
+      "file_path": "vulns/xssinjection/xss_reflected.py",
+      "line": 8,
+      "end_line": 8,
+      "severity": "high",
+      "category": "security",
+      "title": "B608: Possible SQL injection vector through string-based query construction.",
+      "body": "`bandit` reported **B608** on `vulns/xssinjection/xss_reflected.py:8`: Possible SQL injection vector through string-based query construction.",
+      "suggestion": "Replace the unsafe construct with a safer standard-library alternative and validate all inputs.",
+      "evidence": [
+        "bandit B608 at vulns/xssinjection/xss_reflected.py:8: Possible SQL injection vector through string-based query construction."
+      ],
+      "confidence": 0.82,
+      "id": "8af79d5d9ce80948",
+      "source": "static",
+      "rule_id": "B608"
+    },
+    {
+      "file_path": "vulns/xssinjection/xss_reflected.py",
+      "line": 8,
+      "end_line": 8,
+      "severity": "medium",
+      "category": "bug",
+      "title": "F541: f-string without any placeholders",
+      "body": "`ruff` reported **F541** on `vulns/xssinjection/xss_reflected.py:8`: f-string without any placeholders",
+      "suggestion": "",
+      "evidence": [
+        "ruff F541 at vulns/xssinjection/xss_reflected.py:8: f-string without any placeholders"
+      ],
+      "confidence": 0.86,
+      "id": "c29c66fa9b1db9ed",
+      "source": "static",
+      "rule_id": "F541"
+    },
+    {
+      "file_path": "vulns/xssinjection/xss_stored.py",
+      "line": 13,
+      "end_line": 13,
+      "severity": "low",
+      "category": "maintainability",
+      "title": "F841: Local variable `result` is assigned to but never used",
+      "body": "`ruff` reported **F841** on `vulns/xssinjection/xss_stored.py:13`: Local variable `result` is assigned to but never used",
+      "suggestion": "",
+      "evidence": [
+        "ruff F841 at vulns/xssinjection/xss_stored.py:13: Local variable `result` is assigned to but never used"
+      ],
+      "confidence": 0.86,
+      "id": "c27b6c2e09e9bd9a",
+      "source": "static",
+      "rule_id": "F841"
+    }
+  ],
+  "static_findings": [
+    {
+      "tool": "bandit",
+      "rule_id": "B105",
+      "message": "Possible hardcoded password: '[REDACTED]'",
+      "file_path": "api_keys.py",
+      "line": 4,
+      "end_line": 4,
+      "severity": "high",
+      "category": "security",
+      "confidence": 0.82,
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+      "column": null
+    },
+    {
+      "tool": "bandit",
+      "rule_id": "B105",
+      "message": "Possible hardcoded password: '[REDACTED]'",
+      "file_path": "db_helper.py",
+      "line": 14,
+      "end_line": 14,
+      "severity": "high",
+      "category": "security",
+      "confidence": 0.82,
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+      "column": null
+    },
+    {
+      "tool": "ruff",
+      "rule_id": "B006",
+      "message": "Do not use mutable data structures for parameter defaults",
+      "file_path": "db_helper.py",
+      "line": 26,
+      "end_line": 26,
+      "severity": "medium",
+      "category": "bug",
+      "confidence": 0.88,
+      "more_info": "https://docs.astral.sh/ruff/rules/mutable-parameter-default",
+      "column": 41
+    },
+    {
+      "tool": "ruff",
+      "rule_id": "F401",
+      "message": "`flask.redirect` imported but unused",
+      "file_path": "middlewares.py",
+      "line": 3,
+      "end_line": 3,
+      "severity": "low",
+      "category": "maintainability",
+      "confidence": 0.86,
+      "more_info": "https://docs.astral.sh/ruff/rules/unused-import",
+      "column": 29
+    },
+    {
+      "tool": "bandit",
+      "rule_id": "B605",
+      "message": "Starting a process with a shell, possible injection detected, security issue.",
+      "file_path": "vulns/file_upload/file_upload.py",
+      "line": 31,
+      "end_line": 31,
+      "severity": "high",
+      "category": "security",
+      "confidence": 0.92,
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b605_start_process_with_a_shell.html",
+      "column": null
+    },
+    {
+      "tool": "bandit",
+      "rule_id": "B605",
+      "message": "Starting a process with a shell, possible injection detected, security issue.",
+      "file_path": "vulns/file_upload/file_upload.py",
+      "line": 49,
+      "end_line": 49,
+      "severity": "high",
+      "category": "security",
+      "confidence": 0.92,
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b605_start_process_with_a_shell.html",
+      "column": null
+    },
+    {
+      "tool": "bandit",
+      "rule_id": "B324",
+      "message": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+      "file_path": "vulns/idor/idor.py",
+      "line": 14,
+      "end_line": 14,
+      "severity": "high",
+      "category": "security",
+      "confidence": 0.92,
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b324_hashlib.html",
+      "column": null
+    },
+    {
+      "tool": "bandit",
+      "rule_id": "B608",
+      "message": "Possible SQL injection vector through string-based query construction.",
+      "file_path": "vulns/idor/idor.py",
+      "line": 17,
+      "end_line": 17,
+      "severity": "high",
+      "category": "security",
+      "confidence": 0.82,
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "column": null
+    },
+    {
+      "tool": "ruff",
+      "rule_id": "F541",
+      "message": "f-string without any placeholders",
+      "file_path": "vulns/idor/idor.py",
+      "line": 17,
+      "end_line": 17,
+      "severity": "medium",
+      "category": "bug",
+      "confidence": 0.86,
+      "more_info": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders",
+      "column": 10
+    },
+    {
+      "tool": "ruff",
+      "rule_id": "F821",
+      "message": "Undefined name `user`",
+      "file_path": "vulns/idor/idor.py",
+      "line": 40,
+      "end_line": 40,
+      "severity": "high",
+      "category": "bug",
+      "confidence": 0.96,
+      "more_info": "https://docs.astral.sh/ruff/rules/undefined-name",
+      "column": 49
+    },
+    {
+      "tool": "bandit",
+      "rule_id": "B608",
+      "message": "Possible SQL injection vector through string-based query construction.",
+      "file_path": "vulns/idor/idor.py",
+      "line": 47,
+      "end_line": 47,
+      "severity": "high",
+      "category": "security",
+      "confidence": 0.82,
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "column": null
+    },
+    {
+      "tool": "ruff",
+      "rule_id": "F541",
+      "message": "f-string without any placeholders",
+      "file_path": "vulns/idor/idor.py",
+      "line": 47,
+      "end_line": 47,
+      "severity": "medium",
+      "category": "bug",
+      "confidence": 0.86,
+      "more_info": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders",
+      "column": 10
+    },
+    {
+      "tool": "ruff",
+      "rule_id": "F401",
+      "message": "`flask.send_file` imported but unused",
+      "file_path": "vulns/iframe_injection/iframe_injection.py",
+      "line": 1,
+      "end_line": 1,
+      "severity": "low",
+      "category": "maintainability",
+      "confidence": 0.86,
+      "more_info": "https://docs.astral.sh/ruff/rules/unused-import",
+      "column": 37
+    },
+    {
+      "tool": "bandit",
+      "rule_id": "B608",
+      "message": "Possible SQL injection vector through string-based query construction.",
+      "file_path": "vulns/sql_injection/sql_injection_login.py",
+      "line": 20,
+      "end_line": 20,
+      "severity": "high",
+      "category": "security",
+      "confidence": 0.82,
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "column": null
+    },
+    {
+      "tool": "bandit",
+      "rule_id": "B324",
+      "message": "Use of weak MD5 hash for security. Consider usedforsecurity=False",
+      "file_path": "vulns/sql_injection/sql_injection_login.py",
+      "line": 43,
+      "end_line": 43,
+      "severity": "high",
+      "category": "security",
+      "confidence": 0.92,
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b324_hashlib.html",
+      "column": null
+    },
+    {
+      "tool": "bandit",
+      "rule_id": "B608",
+      "message": "Possible SQL injection vector through string-based query construction.",
+      "file_path": "vulns/sql_injection/sql_injection_search.py",
+      "line": 7,
+      "end_line": 7,
+      "severity": "high",
+      "category": "security",
+      "confidence": 0.82,
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "column": null
+    },
+    {
+      "tool": "bandit",
+      "rule_id": "B310",
+      "message": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+      "file_path": "vulns/ssrf/ssrf.py",
+      "line": 35,
+      "end_line": 35,
+      "severity": "medium",
+      "category": "security",
+      "confidence": 0.92,
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_calls.html#b310-urllib-urlopen",
+      "column": null
+    },
+    {
+      "tool": "bandit",
+      "rule_id": "B608",
+      "message": "Possible SQL injection vector through string-based query construction.",
+      "file_path": "vulns/xssinjection/xss_reflected.py",
+      "line": 8,
+      "end_line": 8,
+      "severity": "high",
+      "category": "security",
+      "confidence": 0.82,
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b608_hardcoded_sql_expressions.html",
+      "column": null
+    },
+    {
+      "tool": "ruff",
+      "rule_id": "F541",
+      "message": "f-string without any placeholders",
+      "file_path": "vulns/xssinjection/xss_reflected.py",
+      "line": 8,
+      "end_line": 8,
+      "severity": "medium",
+      "category": "bug",
+      "confidence": 0.86,
+      "more_info": "https://docs.astral.sh/ruff/rules/f-string-missing-placeholders",
+      "column": 10
+    },
+    {
+      "tool": "ruff",
+      "rule_id": "F841",
+      "message": "Local variable `result` is assigned to but never used",
+      "file_path": "vulns/xssinjection/xss_stored.py",
+      "line": 13,
+      "end_line": 13,
+      "severity": "low",
+      "category": "maintainability",
+      "confidence": 0.86,
+      "more_info": "https://docs.astral.sh/ruff/rules/unused-variable",
+      "column": 6
+    }
+  ],
+  "static_errors": [],
+  "validation": {
+    "total_generated": 26,
+    "schema_valid": 26,
+    "dropped_invalid": 0,
+    "dropped_out_of_scope": 0,
+    "dropped_no_evidence": 0,
+    "dropped_duplicate": 6,
+    "merged_evidence": 6,
+    "retained": 20,
+    "drops": [
+      {
+        "reason": "duplicate",
+        "detail": "merged into existing finding at api_keys.py:4",
+        "file_path": "api_keys.py",
+        "line": 4,
+        "category": "security",
+        "title": "Hardcoded credential assigned to `GOOGLE_RECAPTCHA_SECRET_KEY`"
+      },
+      {
+        "reason": "duplicate",
+        "detail": "merged into existing finding at db_helper.py:26",
+        "file_path": "db_helper.py",
+        "line": 26,
+        "category": "bug",
+        "title": "Mutable default argument is shared between calls"
+      },
+      {
+        "reason": "duplicate",
+        "detail": "merged into existing finding at vulns/file_upload/file_upload.py:31",
+        "file_path": "vulns/file_upload/file_upload.py",
+        "line": 31,
+        "category": "security",
+        "title": "`os.system()` runs a shell command"
+      },
+      {
+        "reason": "duplicate",
+        "detail": "merged into existing finding at vulns/file_upload/file_upload.py:49",
+        "file_path": "vulns/file_upload/file_upload.py",
+        "line": 49,
+        "category": "security",
+        "title": "`os.system()` runs a shell command"
+      },
+      {
+        "reason": "duplicate",
+        "detail": "merged into existing finding at vulns/sql_injection/sql_injection_login.py:20",
+        "file_path": "vulns/sql_injection/sql_injection_login.py",
+        "line": 20,
+        "category": "security",
+        "title": "SQL statement is built with string interpolation"
+      },
+      {
+        "reason": "duplicate",
+        "detail": "merged into existing finding at vulns/sql_injection/sql_injection_search.py:7",
+        "file_path": "vulns/sql_injection/sql_injection_search.py",
+        "line": 7,
+        "category": "security",
+        "title": "SQL statement is built with string interpolation"
+      }
+    ]
+  },
+  "agent": {
+    "provider": "offline",
+    "model": "rules-v1",
+    "max_steps": 3,
+    "steps": [
+      {
+        "step": 1,
+        "action": "request_context",
+        "query": "def serve render_template get_root_dir url_for function definition signature",
+        "must_final": false,
+        "retrieved": [],
+        "raw_excerpt": "{\"action\": \"request_context\", \"query\": \"def serve render_template get_root_dir url_for function definition signature\"}",
+        "error": null,
+        "duration_ms": 5.848
+      },
+      {
+        "step": 2,
+        "action": "request_context",
+        "query": "def messages DbModels send_file xss_stored_page function definition signature",
+        "must_final": false,
+        "retrieved": [],
+        "raw_excerpt": "{\"action\": \"request_context\", \"query\": \"def messages DbModels send_file xss_stored_page function definition signature\"}",
+        "error": null,
+        "duration_ms": 5.441
+      },
+      {
+        "step": 3,
+        "action": "final",
+        "query": null,
+        "must_final": true,
+        "retrieved": [],
+        "raw_excerpt": "{\"action\": \"final\", \"comments\": [{\"file_path\": \"api_keys.py\", \"line\": 4, \"end_line\": null, \"severity\": \"high\", \"category\": \"security\", \"title\": \"Hardcoded credential assigned to `GOOGLE_RECAPTCHA_SECRET_KEY`\", \"body\": \"`GOOGLE_RECAPTCHA_SECRET_KEY` is assigned a literal secret in source control. Anyone with repository access can read and reuse it, and rotation requires a code change.\", \"suggestion\": \"Load the value from an environment variable or",
+        "error": null,
+        "duration_ms": 5.364
+      }
+    ],
+    "stopped_reason": "final"
+  },
+  "retrieved_context": [],
+  "metrics": {
+    "latency_ms": 764.678,
+    "indexing_ms": 35.923,
+    "static_ms": 702.17,
+    "retrieval_ms": 7.806,
+    "llm_ms": 16.619,
+    "validation_ms": 1.206,
+    "retrieved_chunks": 0
+  },
+  "summary": {
+    "total_comments": 20,
+    "by_severity": {
+      "high": 12,
+      "medium": 5,
+      "low": 3
+    },
+    "by_category": {
+      "security": 12,
+      "bug": 5,
+      "maintainability": 3
+    },
+    "by_source": {
+      "static": 20
+    },
+    "static_warnings": 20,
+    "files_changed": 17,
+    "added_lines": 564,
+    "agent_steps": 3
+  },
+  "created_at": "2026-12-25T16:49:43Z"
+}

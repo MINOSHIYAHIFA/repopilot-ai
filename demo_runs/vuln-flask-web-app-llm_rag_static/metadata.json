@@ -1,0 +1,9 @@
+{
+  "repo": "guiadeappsec/vuln-flask-web-app",
+  "url": "https://github.com/guiadeappsec/vuln-flask-web-app",
+  "default_branch": "main",
+  "head_sha": "2022-04-29T13:49:25Z",
+  "license": "MIT",
+  "description": "A vulnerable Python/Flask WebApp for educational purpose.",
+  "fetched_at": "2026-12-25T16:49:33Z"
+}

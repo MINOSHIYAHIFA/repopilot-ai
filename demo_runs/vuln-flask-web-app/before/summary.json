@@ -1,0 +1,212 @@
+{
+  "repo": "guiadeappsec/vuln-flask-web-app",
+  "mode": "llm_rag_static",
+  "provider": "offline",
+  "model": "rules-v1",
+  "comments": 20,
+  "static_findings": 20,
+  "severity": {
+    "high": 12,
+    "medium": 5,
+    "low": 3
+  },
+  "category": {
+    "security": 12,
+    "bug": 5,
+    "maintainability": 3
+  },
+  "steps_used": 3,
+  "max_steps": 3,
+  "stopped_reason": "final",
+  "metrics": {
+    "latency_ms": 764.678,
+    "indexing_ms": 35.923,
+    "static_ms": 702.17,
+    "retrieval_ms": 7.806,
+    "llm_ms": 16.619,
+    "validation_ms": 1.206,
+    "retrieved_chunks": 0
+  },
+  "comments_detail": [
+    {
+      "file": "api_keys.py",
+      "line": 4,
+      "severity": "high",
+      "category": "security",
+      "source": "static",
+      "rule_id": "B105",
+      "title": "B105: Possible hardcoded password: '[REDACTED]'"
+    },
+    {
+      "file": "db_helper.py",
+      "line": 14,
+      "severity": "high",
+      "category": "security",
+      "source": "static",
+      "rule_id": "B105",
+      "title": "B105: Possible hardcoded password: '[REDACTED]'"
+    },
+    {
+      "file": "db_helper.py",
+      "line": 26,
+      "severity": "medium",
+      "category": "bug",
+      "source": "static",
+      "rule_id": "B006",
+      "title": "B006: Do not use mutable data structures for parameter defaults"
+    },
+    {
+      "file": "middlewares.py",
+      "line": 3,
+      "severity": "low",
+      "category": "maintainability",
+      "source": "static",
+      "rule_id": "F401",
+      "title": "F401: `flask.redirect` imported but unused"
+    },
+    {
+      "file": "vulns/file_upload/file_upload.py",
+      "line": 31,
+      "severity": "high",
+      "category": "security",
+      "source": "static",
+      "rule_id": "B605",
+      "title": "B605: Starting a process with a shell, possible injection detected, security issue."
+    },
+    {
+      "file": "vulns/file_upload/file_upload.py",
+      "line": 49,
+      "severity": "high",
+      "category": "security",
+      "source": "static",
+      "rule_id": "B605",
+      "title": "B605: Starting a process with a shell, possible injection detected, security issue."
+    },
+    {
+      "file": "vulns/idor/idor.py",
+      "line": 14,
+      "severity": "high",
+      "category": "security",
+      "source": "static",
+      "rule_id": "B324",
+      "title": "B324: Use of weak MD5 hash for security. Consider usedforsecurity=False"
+    },
+    {
+      "file": "vulns/idor/idor.py",
+      "line": 17,
+      "severity": "high",
+      "category": "security",
+      "source": "static",
+      "rule_id": "B608",
+      "title": "B608: Possible SQL injection vector through string-based query construction."
+    },
+    {
+      "file": "vulns/idor/idor.py",
+      "line": 17,
+      "severity": "medium",
+      "category": "bug",
+      "source": "static",
+      "rule_id": "F541",
+      "title": "F541: f-string without any placeholders"
+    },
+    {
+      "file": "vulns/idor/idor.py",
+      "line": 40,
+      "severity": "high",
+      "category": "bug",
+      "source": "static",
+      "rule_id": "F821",
+      "title": "F821: Undefined name `user`"
+    },
+    {
+      "file": "vulns/idor/idor.py",
+      "line": 47,
+      "severity": "high",
+      "category": "security",
+      "source": "static",
+      "rule_id": "B608",
+      "title": "B608: Possible SQL injection vector through string-based query construction."
+    },
+    {
+      "file": "vulns/idor/idor.py",
+      "line": 47,
+      "severity": "medium",
+      "category": "bug",
+      "source": "static",
+      "rule_id": "F541",
+      "title": "F541: f-string without any placeholders"
+    },
+    {
+      "file": "vulns/iframe_injection/iframe_injection.py",
+      "line": 1,
+      "severity": "low",
+      "category": "maintainability",
+      "source": "static",
+      "rule_id": "F401",
+      "title": "F401: `flask.send_file` imported but unused"
+    },
+    {
+      "file": "vulns/sql_injection/sql_injection_login.py",
+      "line": 20,
+      "severity": "high",
+      "category": "security",
+      "source": "static",
+      "rule_id": "B608",
+      "title": "B608: Possible SQL injection vector through string-based query construction."
+    },
+    {
+      "file": "vulns/sql_injection/sql_injection_login.py",
+      "line": 43,
+      "severity": "high",
+      "category": "security",
+      "source": "static",
+      "rule_id": "B324",
+      "title": "B324: Use of weak MD5 hash for security. Consider usedforsecurity=False"
+    },
+    {
+      "file": "vulns/sql_injection/sql_injection_search.py",
+      "line": 7,
+      "severity": "high",
+      "category": "security",
+      "source": "static",
+      "rule_id": "B608",
+      "title": "B608: Possible SQL injection vector through string-based query construction."
+    },
+    {
+      "file": "vulns/ssrf/ssrf.py",
+      "line": 35,
+      "severity": "medium",
+      "category": "security",
+      "source": "static",
+      "rule_id": "B310",
+      "title": "B310: Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected."
+    },
+    {
+      "file": "vulns/xssinjection/xss_reflected.py",
+      "line": 8,
+      "severity": "high",
+      "category": "security",
+      "source": "static",
+      "rule_id": "B608",
+      "title": "B608: Possible SQL injection vector through string-based query construction."
+    },
+    {
+      "file": "vulns/xssinjection/xss_reflected.py",
+      "line": 8,
+      "severity": "medium",
+      "category": "bug",
+      "source": "static",
+      "rule_id": "F541",
+      "title": "F541: f-string without any placeholders"
+    },
+    {
+      "file": "vulns/xssinjection/xss_stored.py",
+      "line": 13,
+      "severity": "low",
+      "category": "maintainability",
+      "source": "static",
+      "rule_id": "F841",
+      "title": "F841: Local variable `result` is assigned to but never used"
+    }
+  ]
+}

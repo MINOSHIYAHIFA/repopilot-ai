@@ -1,0 +1,123 @@
+name: "RepoPilot AI Review"
+description: >-
+  Agentic, retrieval-augmented review of Python pull requests with Ruff + Bandit
+  signals, a bounded three-step LLM loop, validated inline comments and Markdown
+  reporting. The default provider is a deterministic offline reviewer, not an
+  LLM; set provider to "openai" (with an API key) for live LLM review.
+author: "RepoPilot AI"
+
+branding:
+  icon: "git-pull-request"
+  color: "indigo"
+
+inputs:
+  github-token:
+    description: "GitHub token used to read the PR and post the review. Needs pull-requests: write."
+    required: false
+    default: ${{ github.token }}
+  pr-number:
+    description: "Pull request number. Defaults to the number in the triggering event."
+    required: false
+    default: ""
+  mode:
+    description: "Review mode: static_only, llm_only, llm_rag or llm_rag_static."
+    required: false
+    default: "llm_rag_static"
+  provider:
+    description: "LLM provider: offline (deterministic rules, not an LLM), ollama or openai."
+    required: false
+    default: "offline"
+  model:
+    description: "Model name for ollama/openai. Ignored by the offline provider."
+    required: false
+    default: "qwen2.5-coder:7b"
+  openai-api-key:
+    description: "API key for the openai provider (or OpenAI-compatible endpoint). Pass from secrets."
+    required: false
+    default: ""
+  openai-base-url:
+    description: "Base URL for the openai provider. Defaults to https://api.openai.com/v1."
+    required: false
+    default: ""
+  ollama-base-url:
+    description: "Base URL of an Ollama daemon reachable from the runner."
+    required: false
+    default: ""
+  max-steps:
+    description: "Maximum LLM steps (clamped to 1-3)."
+    required: false
+    default: "3"
+  event:
+    description: "Review event: COMMENT or REQUEST_CHANGES."
+    required: false
+    default: "COMMENT"
+  dry-run:
+    description: "When 'true', print the review and write the step summary but do not post to GitHub."
+    required: false
+    default: "false"
+
+outputs:
+  review-file:
+    description: "Path of the Markdown review written to the runner's temp directory."
+    value: ${{ steps.review.outputs.review-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install RepoPilot AI
+      shell: bash
+      run: |
+        set -euo pipefail
+        python -m pip install --disable-pip-version-check "${{ github.action_path }}[static]"
+
+    - name: Run RepoPilot review
+      id: review
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_PR_NUMBER: ${{ inputs.pr-number }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_PROVIDER: ${{ inputs.provider }}
+        INPUT_MODEL: ${{ inputs.model }}
+        INPUT_OPENAI_API_KEY: ${{ inputs.openai-api-key }}
+        INPUT_OPENAI_BASE_URL: ${{ inputs.openai-base-url }}
+        INPUT_OLLAMA_BASE_URL: ${{ inputs.ollama-base-url }}
+        INPUT_MAX_STEPS: ${{ inputs.max-steps }}
+        INPUT_EVENT: ${{ inputs.event }}
+        INPUT_DRY_RUN: ${{ inputs.dry-run }}
+      run: |
+        set -euo pipefail
+        REVIEW_FILE="${RUNNER_TEMP}/repopilot-review.md"
+        echo "review-file=${REVIEW_FILE}" >> "$GITHUB_OUTPUT"
+
+        export REPOPILOT_LLM_PROVIDER="$INPUT_PROVIDER"
+        export REPOPILOT_LLM_MODEL="$INPUT_MODEL"
+        if [ -n "$INPUT_OPENAI_API_KEY" ]; then
+          export REPOPILOT_OPENAI_API_KEY="$INPUT_OPENAI_API_KEY"
+        fi
+        if [ -n "$INPUT_OPENAI_BASE_URL" ]; then
+          export REPOPILOT_OPENAI_BASE_URL="$INPUT_OPENAI_BASE_URL"
+        fi
+        if [ -n "$INPUT_OLLAMA_BASE_URL" ]; then
+          export REPOPILOT_OLLAMA_BASE_URL="$INPUT_OLLAMA_BASE_URL"
+        fi
+
+        args=(
+          github-review
+          --mode "$INPUT_MODE"
+          --max-steps "$INPUT_MAX_STEPS"
+          --event "$INPUT_EVENT"
+          --output "$REVIEW_FILE"
+        )
+        if [ -n "$INPUT_PR_NUMBER" ]; then
+          args+=(--pr "$INPUT_PR_NUMBER")
+        fi
+        if [ "$INPUT_DRY_RUN" = "true" ]; then
+          args+=(--no-post)
+        fi
+        repopilot "${args[@]}"

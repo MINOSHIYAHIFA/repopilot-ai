@@ -1,0 +1,60 @@
+# Example workflow for using the RepoPilot AI composite action in your own
+# repository. Copy this file to `.github/workflows/repopilot-review.yml` and
+# replace `your-org/repopilot-ai@v0.1.0` with the path or ref of your RepoPilot
+# checkout. See docs/github-action.md for permissions, forks and provider notes.
+name: RepoPilot AI Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: repopilot-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    # Optional: skip draft PRs.
+    if: github.event.pull_request.draft == false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ---------------------------------------------------------------------
+      # Option A — default: deterministic offline reviewer (NOT an LLM).
+      # Zero secrets, reproducible, useful for wiring the workflow and seeing
+      # Ruff + Bandit + rule-based findings inline. Replace with Option B for
+      # real LLM review.
+      # ---------------------------------------------------------------------
+      - name: RepoPilot AI review (offline rules provider)
+        uses: your-org/repopilot-ai@v0.1.0
+        with:
+          mode: llm_rag_static
+          provider: offline
+
+      # ---------------------------------------------------------------------
+      # Option B — live LLM review through an OpenAI-compatible endpoint.
+      # Requires an API key stored as a repository secret. Delete Option A
+      # above when enabling this step.
+      # ---------------------------------------------------------------------
+      # - name: RepoPilot AI review (LLM + RAG + static analysis)
+      #   uses: your-org/repopilot-ai@v0.1.0
+      #   with:
+      #     mode: llm_rag_static
+      #     provider: openai
+      #     model: gpt-4o-mini
+      #     openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+
+      # Optional: keep the Markdown review as a workflow artifact.
+      - name: Upload review artefact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: repopilot-review
+          path: ${{ runner.temp }}/repopilot-review.md
+          if-no-files-found: ignore

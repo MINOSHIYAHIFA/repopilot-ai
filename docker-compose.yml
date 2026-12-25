@@ -1,0 +1,24 @@
+services:
+  repopilot:
+    build: .
+    image: repopilot-ai:local
+    ports:
+      - "8000:8000"
+    environment:
+      # Auth secret: override via shell/.env for anything beyond local play.
+      REPOPILOT_AUTH_SECRET: ${REPOPILOT_AUTH_SECRET:-dev-only-change-this-secret}
+      REPOPILOT_LLM_PROVIDER: ${REPOPILOT_LLM_PROVIDER:-offline}
+      REPOPILOT_LLM_MODEL: ${REPOPILOT_LLM_MODEL:-qwen2.5-coder:7b}
+      # Optional hosted/OpenAI-compatible provider settings (empty by default).
+      REPOPILOT_OPENAI_API_KEY: ${REPOPILOT_OPENAI_API_KEY:-}
+      REPOPILOT_OPENAI_BASE_URL: ${REPOPILOT_OPENAI_BASE_URL:-https://api.openai.com/v1}
+      # To reach an Ollama daemon on the Docker host from inside the container,
+      # set REPOPILOT_OLLAMA_BASE_URL=http://host.docker.internal:11434
+      REPOPILOT_OLLAMA_BASE_URL: ${REPOPILOT_OLLAMA_BASE_URL:-http://localhost:11434}
+      REPOPILOT_ALLOW_DEMO: ${REPOPILOT_ALLOW_DEMO:-true}
+    volumes:
+      - repopilot-data:/data
+    restart: unless-stopped
+
+volumes:
+  repopilot-data:

@@ -1,0 +1,18 @@
+test_file_upload_rejects_invalid_extensions_and_fake_images (test_security_fixes.FixedAppSecurityTests.test_file_upload_rejects_invalid_extensions_and_fake_images) ... ok
+test_file_upload_sanitizes_names_and_never_calls_a_shell (test_security_fixes.FixedAppSecurityTests.test_file_upload_sanitizes_names_and_never_calls_a_shell) ... ok
+test_idor_uses_signed_session_and_cannot_be_switched_with_cookie (test_security_fixes.FixedAppSecurityTests.test_idor_uses_signed_session_and_cannot_be_switched_with_cookie) ... ok
+test_iframe_injection_is_restricted_to_local_pages (test_security_fixes.FixedAppSecurityTests.test_iframe_injection_is_restricted_to_local_pages) ... ok
+test_no_known_secret_literals_render_or_remain_in_fixed_sources (test_security_fixes.FixedAppSecurityTests.test_no_known_secret_literals_render_or_remain_in_fixed_sources) ... ok
+test_passwords_are_salted_hashes_not_md5 (test_security_fixes.FixedAppSecurityTests.test_passwords_are_salted_hashes_not_md5) ... ok
+test_path_traversal_is_blocked (test_security_fixes.FixedAppSecurityTests.test_path_traversal_is_blocked) ... ok
+test_reflected_xss_is_escaped (test_security_fixes.FixedAppSecurityTests.test_reflected_xss_is_escaped) ... ok
+test_sql_injection_login_does_not_bypass_authentication (test_security_fixes.FixedAppSecurityTests.test_sql_injection_login_does_not_bypass_authentication) ... ok
+test_sql_injection_search_is_parameterized (test_security_fixes.FixedAppSecurityTests.test_sql_injection_search_is_parameterized) ... ok
+test_ssrf_blocks_file_private_loopback_metadata_and_odd_ports (test_security_fixes.FixedAppSecurityTests.test_ssrf_blocks_file_private_loopback_metadata_and_odd_ports) ... ok
+test_ssrf_validator_requires_every_resolved_address_to_be_public (test_security_fixes.FixedAppSecurityTests.test_ssrf_validator_requires_every_resolved_address_to_be_public) ... ok
+test_stored_xss_is_escaped (test_security_fixes.FixedAppSecurityTests.test_stored_xss_is_escaped) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 3.301s
+
+OK
